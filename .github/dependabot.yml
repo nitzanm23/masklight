@@ -28,8 +28,10 @@ updates:
         patterns: ["*"]
     ignore:
       # OpenCV 5 removed CascadeClassifier, which detect.py needs, so [full] stays on OpenCV 4.
+      # Ignored by version, not by update type: without a lock file Dependabot widens the
+      # range (<5 to <6) instead of raising a version, and that is not a "major" update.
       - dependency-name: "opencv-python-headless"
-        update-types: ["version-update:semver-major"]
+        versions: [">=5"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
