@@ -1,0 +1,237 @@
+/**
+ * MaskLight: the stage: the photo, the glow behind it, its regions, and the before and
+ * after seam.
+ */
+
+/* ---------- Stage ---------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.stage-view {
+  position: absolute;
+  inset: 0;
+}
+
+/* The photo's colors, blurred far past recognition, glowing behind the glass */
+.glow {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(80px) saturate(1.6) brightness(0.7);
+  opacity: 0.75;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease);
+}
+
+.glow:not([src]) {
+  opacity: 0;
+}
+
+.scroller {
+  position: absolute;
+  top: calc(var(--gap) * 2 + var(--bar));
+  left: calc(var(--gap) * 2 + var(--rail));
+  right: calc(var(--gap) * 2 + var(--panel));
+  bottom: calc(var(--gap) * 2 + 48px);
+  display: grid;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+}
+
+.frame {
+  position: relative;
+  margin: auto;
+  border-radius: 4px;
+  box-shadow:
+    0 40px 80px -30px rgb(0 0 0 / 0.8),
+    0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.app:not([data-state="editing"]) .stage-view {
+  visibility: hidden;
+}
+
+.photo,
+.before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.before {
+  display: none;
+}
+
+.comparing .before {
+  display: block;
+}
+
+/* A line of light runs along the top of the photo while a preview takes a moment */
+.working .frame::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, var(--light), transparent) 0
+    0 / 40% 100% no-repeat;
+  animation: working 1s linear infinite;
+}
+
+@keyframes working {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+
+/* ---------- Regions ---------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: none;
+}
+
+[data-tool="rectangle"] .overlay,
+[data-tool="ellipse"] .overlay {
+  cursor: crosshair;
+}
+
+.comparing .overlay {
+  pointer-events: none;
+}
+
+.region {
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.9));
+}
+
+.comparing .region {
+  opacity: 0;
+}
+
+.region .edge,
+.region .feather,
+.region .bounds,
+.sketch {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.region .edge {
+  stroke: var(--ice);
+  stroke-width: 1.5;
+  fill: rgb(159 180 255 / 0.001);
+}
+
+.region .feather {
+  stroke: rgb(159 180 255 / 0.6);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.region.selected .edge {
+  stroke: var(--light);
+  stroke-width: 2;
+}
+
+.region.selected .feather {
+  stroke: rgb(255 211 138 / 0.7);
+}
+
+.region .bounds {
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.region .handle {
+  fill: #fff;
+  stroke: var(--light);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.sketch {
+  stroke: var(--light-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+/* New faces arrive with their outline drawn once around them */
+.region.reveal .edge {
+  stroke-dasharray: 1;
+  animation: reveal 900ms var(--ease) both;
+}
+
+@keyframes reveal {
+  from {
+    stroke-dashoffset: 1;
+    stroke: var(--light-soft);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Before and after ---------- */
+
+.seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  display: none;
+  background: var(--light-soft);
+  box-shadow:
+    0 0 12px var(--light),
+    0 0 40px rgb(255 181 71 / 0.6);
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: 1;
+}
+
+.comparing .seam {
+  display: block;
+}
+
+.seam::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  translate: -50% -50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f1ea' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E")
+      center / 22px no-repeat,
+    rgb(24 28 40 / 0.6);
+  box-shadow: inset 0 1px 0 var(--rim);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+
+.seam:focus-visible {
+  outline-offset: 4px;
+}

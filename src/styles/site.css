@@ -1,0 +1,528 @@
+/**
+ * MaskLight: the product page.
+ *
+ * The same night and glass as the editor. The hero's after photo glows behind the top of the
+ * page, and the before and after sits on glass beside the headline, so the first thing on the
+ * page is the editor's real result to drag across.
+ */
+
+body {
+  background:
+    radial-gradient(
+      50% 40% at 85% 0%,
+      rgb(159 180 255 / 0.08),
+      transparent 70%
+    ),
+    var(--ink);
+}
+
+/* The header's links glide down to their section, unless the system asks for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The hero's glow may spill upward, but never sideways past the screen's edge */
+main {
+  overflow-x: clip;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--light);
+  color: var(--light-ink);
+  font-weight: 600;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 22px 28px;
+}
+
+.site-header .brand {
+  margin-right: auto;
+  border-radius: 10px;
+}
+
+.site-header .brand img {
+  width: auto;
+  height: 38px;
+}
+
+.site-nav {
+  display: flex;
+  gap: 24px;
+}
+
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+}
+
+.primary.small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: var(--size-small);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 56px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 28px 96px;
+}
+
+/* The edited photo, blurred into a glow that sits behind the headline and the glass */
+.hero-glow {
+  position: absolute;
+  top: -180px;
+  right: -10%;
+  width: 70%;
+  height: auto;
+  filter: blur(110px) saturate(1.4);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 5.6vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 46ch;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.hero-actions .primary,
+.hero-actions .secondary {
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 1rem;
+}
+
+.hero-note {
+  max-width: 46ch;
+  margin-top: 16px;
+  color: var(--faint);
+  font-size: var(--size-small);
+}
+
+/* ---------- Before and after ---------- */
+
+.compare {
+  margin: 0;
+  padding: 12px;
+  border-radius: 30px;
+}
+
+.compare-photo {
+  --split: 38%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  aspect-ratio: 2 / 3;
+  max-height: 70vh;
+  margin: 0 auto;
+}
+
+.compare-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.compare-before {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.compare-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--light-soft);
+  box-shadow:
+    0 0 14px var(--light),
+    0 0 48px rgb(255 181 71 / 0.6);
+  pointer-events: none;
+}
+
+.compare-seam::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  translate: -50% -50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f1ea' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E")
+      center / 24px no-repeat,
+    rgb(24 28 40 / 0.55);
+  box-shadow: inset 0 1px 0 var(--rim);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+
+/* The range input covers the photo, so dragging anywhere moves the seam */
+.compare-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  appearance: none;
+}
+
+.compare-photo:has(.compare-range:focus-visible) {
+  outline: 2px solid var(--light-soft);
+  outline-offset: 3px;
+}
+
+.compare-tag {
+  position: absolute;
+  bottom: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(11 13 18 / 0.6);
+  font-size: var(--size-small);
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.compare-tag.before {
+  left: 14px;
+}
+
+.compare-tag.after {
+  right: 14px;
+}
+
+.compare figcaption {
+  padding: 12px 6px 2px;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 72px 28px;
+  /* A section reached by a link stops with a little room above its title */
+  scroll-margin-top: 16px;
+}
+
+.section h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.section-lead {
+  max-width: 62ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: var(--size-lead);
+  line-height: 1.6;
+}
+
+.section h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+  counter-reset: step;
+}
+
+.step {
+  padding: 24px;
+  counter-increment: step;
+}
+
+.step::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--light-wash);
+  color: var(--light-soft);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgb(255 181 71 / 0.4);
+}
+
+.step p,
+.place p {
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.shot {
+  margin: 32px 0 0;
+}
+
+.shot img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1440 / 900;
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 50px 100px -40px rgb(0 0 0 / 0.9);
+}
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.place {
+  padding: 24px;
+}
+
+.code {
+  margin: 16px 0 0;
+  padding: 20px 24px;
+  overflow-x: auto;
+  border-radius: 18px;
+  color: var(--text);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--size-small);
+  line-height: 1.8;
+}
+
+.prompt {
+  color: var(--light);
+  user-select: none;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px 48px;
+  margin-top: 32px;
+}
+
+.details dt {
+  font-weight: 600;
+}
+
+.details dd {
+  max-width: 52ch;
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ---------- Download ---------- */
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.platform {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 28px;
+}
+
+/* The visitor's own platform gets the light rim */
+[data-platform="mac"] .platform[data-platform="mac"],
+[data-platform="windows"] .platform[data-platform="windows"] {
+  border-color: rgb(255 181 71 / 0.45);
+}
+
+.platform h3 {
+  font-size: 1.375rem;
+}
+
+.requires {
+  margin-top: -8px;
+  color: var(--muted);
+}
+
+.platform-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.first-launch {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0 0 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  list-style: decimal;
+  line-height: 1.55;
+}
+
+.first-launch li::marker {
+  color: var(--light);
+}
+
+.download-more {
+  margin-top: 20px;
+  color: var(--muted);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 1200px;
+  margin: 24px auto 0;
+  padding: 40px 28px 48px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: var(--size-small);
+  text-align: center;
+}
+
+.footer-logo {
+  width: auto;
+  height: 30px;
+  margin-bottom: 8px;
+  opacity: 0.85;
+}
+
+.site-footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--text);
+}
+
+.footer-credit svg {
+  display: inline;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.15em;
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding-top: 16px;
+  }
+
+  .hero-glow {
+    top: -100px;
+    width: 100%;
+  }
+
+  .compare {
+    max-width: 440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .steps,
+  .places,
+  .details,
+  .platforms {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 52px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    gap: 12px;
+    padding: 16px 20px;
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .hero {
+    padding: 8px 20px 64px;
+  }
+}

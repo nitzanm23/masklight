@@ -1,0 +1,228 @@
+/**
+ * MaskLight: messages, the drop target, and dialogs.
+ */
+
+/* ---------- Messages and drops ---------- */
+
+.toast {
+  position: absolute;
+  bottom: calc(var(--gap) * 2 + 52px);
+  left: calc(var(--gap) * 2 + var(--rail));
+  right: calc(var(--gap) * 2 + var(--panel));
+  width: max-content;
+  max-width: min(
+    560px,
+    calc(100% - var(--panel) - var(--rail) - var(--gap) * 6)
+  );
+  margin: 0 auto;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(20 24 34 / 0.86);
+  box-shadow:
+    inset 0 1px 0 var(--rim),
+    var(--shadow);
+  opacity: 0;
+  translate: 0 8px;
+  pointer-events: none;
+  transition:
+    opacity 200ms,
+    translate 200ms var(--ease);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  z-index: 4;
+}
+
+.toast.shown {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.toast[data-tone="error"] {
+  border-color: rgb(255 143 128 / 0.45);
+  color: #ffd2cb;
+}
+
+.app.dropping::after {
+  content: "Drop to open";
+  position: absolute;
+  inset: var(--gap);
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--light);
+  border-radius: var(--radius-panel);
+  background: rgb(11 13 18 / 0.6);
+  color: var(--light-soft);
+  font-size: var(--size-title);
+  font-weight: 600;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ---------- Dialogs ---------- */
+
+dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 24px;
+  color: var(--text);
+  border-radius: 24px;
+}
+
+dialog::backdrop {
+  background: rgb(5 6 10 / 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+dialog form {
+  display: grid;
+  gap: 14px;
+}
+
+dialog h2 {
+  font-size: 1.125rem;
+  font-weight: 620;
+}
+
+dialog p {
+  color: var(--muted);
+}
+
+dialog .small {
+  font-size: var(--size-small);
+}
+
+.choices {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  cursor: pointer;
+}
+
+.choice:has(:checked) {
+  border-color: rgb(255 181 71 / 0.55);
+  background: var(--light-wash);
+}
+
+.choice.disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.choice input {
+  grid-row: span 2;
+  margin: 3px 0 0;
+  accent-color: var(--light);
+}
+
+.choice-label {
+  font-weight: 550;
+}
+
+.choice-note {
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dialog-actions button,
+.menu-actions button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: rgb(255 255 255 / 0.05);
+  font-weight: 550;
+}
+
+.dialog-actions button:hover,
+.menu-actions button:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* The main action of a dialog: the same amber button as everywhere else, with dark text */
+.dialog-actions button.primary {
+  border: 0;
+  background: linear-gradient(180deg, var(--light-soft), var(--light));
+  color: var(--light-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.dialog-actions button.primary:hover {
+  background: linear-gradient(180deg, #ffe0a6, var(--light));
+}
+
+.dialog-actions .danger {
+  border-color: rgb(255 143 128 / 0.5);
+  color: var(--danger);
+}
+
+dialog.menu {
+  width: min(300px, calc(100% - 32px));
+  padding: 16px;
+}
+
+.menu-actions {
+  display: grid;
+  gap: 4px;
+}
+
+.menu-actions button {
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+
+.about {
+  display: grid;
+  gap: 16px;
+}
+
+.about-credit {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.shortcut-list,
+.version-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  align-items: baseline;
+}
+
+.version-list dt,
+.shortcut-list dd {
+  color: var(--muted);
+}
+
+.version-list dd {
+  font-variant-numeric: tabular-nums;
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--well);
+  font: inherit;
+  font-size: var(--size-small);
+  white-space: nowrap;
+}

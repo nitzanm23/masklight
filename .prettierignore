@@ -1,0 +1,6 @@
+dist/
+package-lock.json
+public/
+python/
+# Written by scripts/prepare_samples.py, which CI compares byte for byte
+src/samples.json

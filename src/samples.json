@@ -1,0 +1,26 @@
+[
+  {
+    "id": "person",
+    "label": "Portrait",
+    "width": 853,
+    "height": 1280
+  },
+  {
+    "id": "astronaut",
+    "label": "Astronaut",
+    "width": 853,
+    "height": 1280
+  },
+  {
+    "id": "dog",
+    "label": "Dog",
+    "width": 853,
+    "height": 1280
+  },
+  {
+    "id": "cat",
+    "label": "Cat",
+    "width": 853,
+    "height": 1280
+  }
+]

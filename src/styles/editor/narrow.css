@@ -1,0 +1,153 @@
+/**
+ * MaskLight: narrow screens, where the panel becomes a sheet along the bottom.
+ *
+ * Loaded last, so these rules win over the wide layout.
+ */
+
+/* ---------- Narrow screens: the panel becomes a sheet ---------- */
+
+@media (max-width: 899px) {
+  .app {
+    --gap: 8px;
+    --bar: 52px;
+    --sheet: min(44vh, 400px);
+  }
+
+  .topbar {
+    gap: 8px;
+    padding: 0 4px 0 10px;
+  }
+
+  .brand img {
+    height: 30px;
+  }
+
+  .bar-button.labelled span,
+  .divider,
+  .bar-button.redo {
+    display: none;
+  }
+
+  .bar-button.labelled {
+    padding: 0 9px;
+  }
+
+  .tools {
+    flex-direction: row;
+    top: calc(var(--gap) * 2 + var(--bar));
+    padding: 4px;
+    border-radius: 16px;
+  }
+
+  .tool {
+    width: 42px;
+    height: 42px;
+  }
+
+  .scroller {
+    top: calc(var(--gap) * 3 + var(--bar) + 50px);
+    left: var(--gap);
+    right: var(--gap);
+    bottom: calc(var(--sheet) + var(--gap) * 2);
+  }
+
+  .zoombar {
+    top: calc(var(--gap) * 2 + var(--bar));
+    bottom: auto;
+    left: auto;
+    right: var(--gap);
+    margin: 0;
+    padding: 4px;
+  }
+
+  .zoombar .bar-button:not(.compare) {
+    display: none;
+  }
+
+  .zoom-value {
+    min-width: 0;
+    padding: 0 6px 0 10px;
+  }
+
+  .zoombar .divider {
+    display: none;
+  }
+
+  .panel {
+    top: auto;
+    left: var(--gap);
+    width: auto;
+    height: var(--sheet);
+    border-radius: 24px;
+  }
+
+  .sheet-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin: 10px 12px 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--well);
+  }
+
+  .sheet-tabs button {
+    min-height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--size-small);
+    font-weight: 550;
+  }
+
+  .sheet-tabs [aria-selected="true"] {
+    background: rgb(255 255 255 / 0.14);
+    color: var(--text);
+  }
+
+  .panel[data-tab="regions"] .block:not([data-block="regions"]),
+  .panel[data-tab="layers"] .block:not([data-block="layers"]),
+  .panel[data-tab="effects"] .block:not([data-block="effects"]) {
+    display: none;
+  }
+
+  .block + .block {
+    border-top: 0;
+  }
+
+  .effects {
+    grid-template-columns: repeat(4, minmax(0, 76px));
+  }
+
+  .app:not([data-state="editing"]) .panel,
+  .app:not([data-state="editing"]) .tools {
+    display: none;
+  }
+
+  .welcome {
+    top: calc(var(--gap) * 2 + var(--bar));
+    bottom: var(--gap);
+    left: var(--gap);
+    right: var(--gap);
+    width: auto;
+    align-content: start;
+    overflow-y: auto;
+    padding: 22px 18px;
+    translate: none;
+    border-radius: 24px;
+  }
+
+  .toast {
+    left: var(--gap);
+    right: var(--gap);
+    bottom: calc(var(--sheet) + var(--gap) * 2);
+    max-width: calc(100% - var(--gap) * 2);
+  }
+}
+
+@media (max-width: 420px) {
+  .doc-title .meta {
+    display: none;
+  }
+}

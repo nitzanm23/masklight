@@ -1,0 +1,362 @@
+/**
+ * MaskLight: the editor's layout: the window, the top bar, the tool rail, the view bar
+ * and the welcome card.
+ *
+ * The photo fills the window and the controls float over it on glass. Behind everything a
+ * blurred copy of the preview glows in the photo's own colors, and the glass picks those
+ * colors up.
+ */
+
+.app {
+  --gap: 12px;
+  --bar: 56px;
+  --panel: 336px;
+  --rail: 60px;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 30% 20%, rgb(255 181 71 / 0.1), transparent 70%),
+    radial-gradient(
+      50% 60% at 80% 80%,
+      rgb(159 180 255 / 0.1),
+      transparent 70%
+    ),
+    var(--ink);
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  position: absolute;
+  top: var(--gap);
+  left: var(--gap);
+  right: var(--gap);
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 8px 0 14px;
+  z-index: 3;
+}
+
+.brand {
+  flex: none;
+  border-radius: 10px;
+}
+
+.brand img {
+  width: auto;
+  height: 32px;
+}
+
+.doc-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  margin-right: auto;
+  color: var(--muted);
+}
+
+.doc-title .name {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-title .meta {
+  flex: none;
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A small light next to the name while there are unsaved edits */
+.unsaved .doc-title .name::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--light);
+  vertical-align: 2px;
+}
+
+.bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-weight: 550;
+  text-decoration: none;
+  transition: background-color 120ms;
+}
+
+.bar-button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.09);
+}
+
+.bar-button:disabled {
+  opacity: 0.38;
+}
+
+.bar-button.labelled {
+  padding: 0 13px 0 11px;
+}
+
+.bar-button.export {
+  margin-left: 4px;
+  background: linear-gradient(180deg, var(--light-soft), var(--light));
+  color: var(--light-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.bar-button.export:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffe0a6, var(--light));
+}
+
+.bar-button[aria-pressed="true"] {
+  background: var(--light-wash);
+  color: var(--light-soft);
+}
+
+.divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--line-strong);
+}
+
+/* ---------- Tools ---------- */
+
+.tools {
+  position: absolute;
+  top: calc(var(--gap) * 2 + var(--bar));
+  left: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 18px;
+  z-index: 3;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--muted);
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.tool:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text);
+}
+
+.tool:disabled {
+  opacity: 0.38;
+}
+
+.tool[aria-pressed="true"] {
+  background: var(--light-wash);
+  color: var(--light-soft);
+  box-shadow: inset 0 0 0 1px rgb(255 181 71 / 0.4);
+}
+
+/* ---------- View bar ---------- */
+
+.zoombar {
+  position: absolute;
+  bottom: var(--gap);
+  left: calc(var(--gap) * 2 + var(--rail));
+  right: calc(var(--gap) * 2 + var(--panel));
+  width: max-content;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  z-index: 3;
+}
+
+.zoombar .bar-button {
+  border-radius: 999px;
+}
+
+.zoom-value {
+  min-width: 74px;
+  color: var(--muted);
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.app:not([data-state="editing"]) .zoombar {
+  visibility: hidden;
+}
+
+/* ---------- Welcome ---------- */
+
+.welcome {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - (var(--panel) - var(--rail)) / 2);
+  width: min(540px, calc(100% - var(--panel) - var(--rail) - var(--gap) * 6));
+  display: grid;
+  gap: 14px;
+  padding: 30px;
+  translate: -50% -50%;
+  border-radius: 28px;
+}
+
+.app[data-state="editing"] .welcome {
+  display: none;
+}
+
+.welcome h2 {
+  font-size: var(--size-title);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.welcome p {
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 4px 0 8px;
+}
+
+.welcome .label {
+  margin-top: 4px;
+}
+
+.drop-note {
+  color: var(--faint);
+  font-size: var(--size-small);
+}
+
+.samples {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.sample {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.sample img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 160ms var(--ease);
+}
+
+.sample:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.sample:hover:not(:disabled) img {
+  transform: translateY(-3px);
+}
+
+.app[data-state="starting"] .sample,
+.app[data-state="starting"] .welcome .primary,
+.app[data-state="failed"] .sample,
+.app[data-state="failed"] .welcome .primary {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.welcome .status:empty {
+  display: none;
+}
+
+.welcome .status {
+  color: var(--light-soft);
+}
+
+.app[data-state="failed"] .welcome .status {
+  color: var(--danger);
+}
+
+.welcome .where {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: var(--size-small);
+}
+
+.welcome .where a {
+  color: var(--light-soft);
+}
+
+.welcome-footer,
+.about-credit {
+  display: grid;
+  gap: 2px;
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+
+.welcome-footer a,
+.about-credit a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.welcome-footer a:hover,
+.about-credit a:hover {
+  color: var(--text);
+}
+
+.footer-credit svg {
+  display: inline;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.15em;
+}

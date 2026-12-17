@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "masklight"
+version = "1.0.0"
+description = "Find the faces in a photo or draw your own regions, and give each one its own stack of effects."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+authors = [{ name = "Nitzan Mizrachi" }]
+# NumPy is all the effects and the renderer need, so they also run where nothing else is installed.
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+# Reading and writing image files and finding faces. OpenCV 5 no longer has CascadeClassifier, so
+# detection stays on OpenCV 4.
+full = ["opencv-python-headless>=4.10,<5", "pillow>=10.4"]
+# The desktop window
+desktop = ["masklight[full]", "pywebview>=6.2"]
+dev = ["masklight[full]", "pytest>=8", "ruff>=0.12", "mypy>=1.15"]
+# The installers for macOS and Windows
+build = ["masklight[desktop]", "pyinstaller>=6.16"]
+
+[project.scripts]
+masklight = "masklight.cli:main"
+
+[project.gui-scripts]
+masklight-desktop = "masklight.desktop.app:main"
+
+[project.urls]
+Homepage = "https://nitzanm23.github.io/masklight/"
+Source = "https://github.com/nitzanm23/masklight"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+masklight = ["py.typed", "desktop/icon.png", "desktop/ui/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+# The tests' shared helpers.py sits beside them, so it sorts as a local import
+[tool.ruff.lint.isort]
+known-local-folder = ["helpers"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+
+# OpenCV, Pillow and pywebview ship without complete type information
+[[tool.mypy.overrides]]
+module = ["cv2", "cv2.*", "webview", "webview.*", "AppKit", "Foundation"]
+ignore_missing_imports = true

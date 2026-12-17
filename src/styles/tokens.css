@@ -1,0 +1,47 @@
+/**
+ * MaskLight: design tokens, shared by the product page and the editor.
+ *
+ * A graphite night with one warm light. Amber is the light that keeps a region, and the color
+ * of every action. Ice blue outlines the regions, so they read on any photo. Glass panels blur
+ * and tint whatever is behind them, which in the editor is a glow of the photo's own colors.
+ */
+
+:root {
+  /* Surfaces */
+  --ink: #0b0d12;
+  --ink-raised: #131722;
+  --glass: rgb(24 28 40 / 0.56);
+  --glass-solid: rgb(20 24 34 / 0.9);
+  --well: rgb(0 0 0 / 0.26);
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.2);
+  --rim: rgb(255 255 255 / 0.2);
+
+  /* Text */
+  --text: #f4f1ea;
+  --muted: #a9afbd;
+  --faint: #737a8a;
+
+  /* Light, ice and warnings */
+  --light: #ffb547;
+  --light-soft: #ffd38a;
+  --light-ink: #2b1a03;
+  --light-wash: rgb(255 181 71 / 0.16);
+  --ice: #9fb4ff;
+  --danger: #ff8f80;
+
+  /* Type: one family, set in steps of the classic scale */
+  --font: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --size-small: 0.8125rem;
+  --size-body: 0.875rem;
+  --size-lead: 1rem;
+  --size-title: 1.5rem;
+
+  /* Shape and depth */
+  --radius-panel: 22px;
+  --radius-item: 14px;
+  --radius-control: 11px;
+  --blur: blur(28px) saturate(175%);
+  --shadow: 0 30px 60px -24px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.25);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

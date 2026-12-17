@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <!--
+    MaskLight: the editor. The same page is the web app here and the window of the desktop app.
+    Sections: Top bar (open, save, export), Tools, Stage (the photo and its regions), Panel
+      (regions, layers, effects), View bar (zoom, compare).
+    src/editor/main.ts builds the editor and picks its Python: the desktop app's own, or Pyodide
+      in a Web Worker on the website.
+  -->
+
+  <head>
+    <!-- Basic Meta -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="The MaskLight editor in your browser: open a photo, let it find the faces, then blur, pixelate or tone the photo inside or outside soft regions. Python runs in the page."
+    />
+    <meta name="author" content="NM Dev · Nitzan Mizrachi" />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta name="color-scheme" content="dark" />
+
+    <title>MaskLight | Web Editor for Faces and Photo Regions</title>
+
+    <!-- Website only: the desktop build leaves out everything up to the closing comment -->
+    <link rel="icon" href="../favicon.ico" sizes="32x32" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://nitzanm23.github.io/masklight/app/" />
+
+    <!-- Home screen install (Android, iOS) -->
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+
+    <!-- Social sharing preview (LinkedIn, Slack, WhatsApp, X). These require absolute URLs -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MaskLight" />
+    <meta
+      property="og:title"
+      content="MaskLight | Web Editor for Faces and Photo Regions"
+    />
+    <meta
+      property="og:description"
+      content="Open a photo, let it find the faces, and blur, pixelate or tone it inside or outside soft regions. The same Python as the desktop app, running in your browser."
+    />
+    <meta
+      property="og:url"
+      content="https://nitzanm23.github.io/masklight/app/"
+    />
+    <meta
+      property="og:image"
+      content="https://nitzanm23.github.io/masklight/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The MaskLight editor on a laptop and a phone: a portrait with a soft oval around the face and the background pixelated"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /Website only -->
+  </head>
+  <body>
+    <div id="root">
+      <!-- Shown until the editor starts, and in place of it without JavaScript -->
+      <div class="boot">
+        <h1>MaskLight</h1>
+        <p class="boot-note">Starting the editor.</p>
+        <noscript>
+          <p>
+            The MaskLight editor needs JavaScript to run Python in this page.
+          </p>
+        </noscript>
+      </div>
+    </div>
+
+    <!-- Editor script (bundled by Vite) -->
+    <script type="module" src="../src/editor/main.ts"></script>
+  </body>
+</html>

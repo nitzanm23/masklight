@@ -1,0 +1,724 @@
+/**
+ * MaskLight: the editor, which ties the engine, the stage, the panel and the history together.
+ *
+ * Every edit goes through apply(): it records the new document in the history, redraws the
+ * stage and the panel, and asks the engine for a new preview. The engine renders one preview
+ * at a time. If the document changed while one was being drawn, it draws once more with the
+ * latest document when it finishes, so a fast slider never queues up a backlog of previews.
+ *
+ * Buttons and keys both arrive as command names (run()), so each command lives in one place.
+ * The controls themselves are built in ui/: the chrome, the welcome card, dialogs and toasts.
+ */
+
+import { h } from "./dom";
+import type { Engine, ExportFormat, Opened } from "./engine/types";
+import { isProject } from "./files";
+import type { Box } from "./geometry";
+import { History } from "./history";
+import { commandFor } from "./keys";
+import {
+  type Effect,
+  type MaskDocument,
+  type Shape,
+  addLayer,
+  addRegions,
+  emptyDocument,
+  featherFromPercent,
+  moveLayer,
+  nextId,
+  nextRegionNumber,
+  removeLayer,
+  removeRegion,
+  toggleLayerRegion,
+  updateLayer,
+  updateRegion,
+} from "./model";
+import { Panel, type PanelState } from "./panel";
+import { FORMATS, loadSettings, saveSettings, type Settings } from "./settings";
+import { Stage, type Tool } from "./stage";
+import { Chrome, type ChromeCommand } from "./ui/chrome";
+import { readAnswer, showDialog, type DialogOptions } from "./ui/dialog";
+import { aboutBody, shortcutsBody } from "./ui/help";
+import { Toast } from "./ui/toast";
+import { Welcome, type Sample } from "./ui/welcome";
+
+export type { Sample } from "./ui/welcome";
+
+export interface EditorOptions {
+  engine: Engine;
+  root: HTMLElement;
+  /** The site's base path, where samples/ and brand/ are */
+  base: string;
+  samples: Sample[];
+  /** The product page, which the web app links back to */
+  site: string;
+  /** Null where storage is blocked, such as in some private windows */
+  storage: Storage | null;
+  fetchBytes(url: string): Promise<Uint8Array>;
+  reduceMotion: boolean;
+  /** Whether shortcuts use the Command key */
+  mac: boolean;
+}
+
+// A drawn region starts with a soft edge of this share of its half width
+const DRAWN_FEATHER = 15;
+
+export class Editor {
+  private engine: Engine;
+  private stage: Stage;
+  private panel: Panel;
+  private chrome: Chrome;
+  private welcome: Welcome;
+  private toast = new Toast();
+  private history = new History<MaskDocument | null>(null);
+  /** The document as it was last opened or saved, to know when there are unsaved edits */
+  private savedDoc: MaskDocument | null = null;
+  private photoName = "";
+  private region: string | null = null;
+  private layer: string | null = null;
+  private thumbnails: Partial<Record<Effect, string>> = {};
+  private previewUrl: string | null = null;
+  private originalUrl: string | null = null;
+  private findingFaces = false;
+  private rendering = false;
+  private dirty = false;
+  private settings: Settings;
+  private versions: Record<string, string> = {};
+  private app: HTMLElement;
+  private fileInput: HTMLInputElement;
+
+  constructor(private options: EditorOptions) {
+    const { engine, base, site, mac } = options;
+    this.engine = engine;
+    this.settings = loadSettings(options.storage);
+
+    this.stage = new Stage({
+      select: (id) => this.selectRegion(id),
+      reshape: (id, box) =>
+        this.edit((doc) => updateRegion(doc, id, box), `shape:${id}`),
+      settle: () => this.history.seal(),
+      draw: (shape, box) => this.drawRegion(shape, box),
+      zoomed: (scale, fitted) => this.chrome.setZoom(scale, fitted),
+    });
+    this.panel = new Panel({
+      selectRegion: (id) => this.selectRegion(id),
+      selectLayer: (id) => {
+        this.layer = id;
+        this.refresh();
+      },
+      findFaces: () => void this.findFaces(),
+      regionShape: (id, shape) =>
+        this.edit((doc) => updateRegion(doc, id, { shape })),
+      regionFeather: (id, percent, live) =>
+        this.regionFeather(id, percent, live),
+      removeRegion: (id) => this.removeRegion(id),
+      addLayer: (effect) => this.addLayer(effect),
+      layerAmount: (id, amount, live) => this.layerAmount(id, amount, live),
+      layerArea: (id, area) =>
+        this.edit((doc) => updateLayer(doc, id, { area })),
+      layerRegion: (layer, region) =>
+        this.edit((doc) => toggleLayerRegion(doc, layer, region)),
+      layerVisible: (id, visible) =>
+        this.edit((doc) => updateLayer(doc, id, { visible })),
+      moveLayer: (id, step) => this.edit((doc) => moveLayer(doc, id, step)),
+      removeLayer: (id) => {
+        this.layer = null;
+        this.edit((doc) => removeLayer(doc, id));
+      },
+    });
+    this.chrome = new Chrome({
+      kind: engine.kind,
+      base,
+      site,
+      mac,
+      run: (command) => this.run(command),
+    });
+    this.welcome = new Welcome({
+      kind: engine.kind,
+      base,
+      site,
+      samples: options.samples,
+      open: () => void this.choose(),
+      openSample: (sample) => void this.openSample(sample),
+    });
+    this.fileInput = h("input", {
+      type: "file",
+      accept: "image/png,image/jpeg,image/webp,.masklight",
+      hidden: true,
+      onchange: () => {
+        const file = this.fileInput.files?.[0];
+        this.fileInput.value = "";
+        if (file) void this.openFile(file);
+      },
+    });
+    this.app = h(
+      "div",
+      { class: "app", "data-state": "starting", "data-engine": engine.kind },
+      this.chrome.topBar,
+      this.chrome.tools,
+      h(
+        "main",
+        { class: "stage", id: "stage" },
+        this.stage.element,
+        this.welcome.element,
+      ),
+      this.panel.element,
+      this.chrome.viewBar,
+      this.toast.element,
+      this.fileInput,
+    );
+    options.root.append(this.app);
+
+    this.panel.showTab("layers");
+    this.setTool("select");
+    this.refresh();
+    this.listen();
+    engine.onStatus = (text) => this.status(text);
+    void this.start();
+  }
+
+  private get doc(): MaskDocument | null {
+    return this.history.current;
+  }
+
+  private get unsaved(): boolean {
+    return this.doc !== null && this.doc !== this.savedDoc;
+  }
+
+  /** Runs a command from a button or a key */
+  private run(command: ChromeCommand): void {
+    if (command.startsWith("nudge:")) {
+      const [, dx, dy] = command.split(":").map(Number);
+      this.nudge(dx ?? 0, dy ?? 0);
+    } else if (command.startsWith("tool:"))
+      this.setTool(command.slice(5) as Tool);
+    else if (command === "undo") this.undo();
+    else if (command === "redo") this.redo();
+    else if (command === "open") void this.choose();
+    else if (command === "save") void this.save();
+    else if (command === "save-as") void this.save(true);
+    else if (command === "export") void this.exportPhoto();
+    else if (command === "more") void this.more();
+    else if (command === "find-faces") void this.findFaces();
+    else if (command === "compare") this.toggleCompare();
+    else if (command === "zoom-in") this.stage.zoomStep(1);
+    else if (command === "zoom-out") this.stage.zoomStep(-1);
+    else if (command === "fit") this.stage.fit();
+    else if (command === "actual-size") this.stage.setZoom(1);
+    else if (command === "remove-region" && this.region)
+      this.removeRegion(this.region);
+    else if (command === "clear") {
+      this.setTool("select");
+      this.selectRegion(null);
+    }
+  }
+
+  // --- Starting ---
+
+  private async start(): Promise<void> {
+    try {
+      this.versions = await this.engine.ready;
+    } catch (error) {
+      this.app.dataset.state = "failed";
+      this.welcome.setNote(`Python could not start: ${message(error)}`);
+      return;
+    }
+    this.app.dataset.state = "empty";
+    this.welcome.setNote(null);
+    this.refresh();
+    const first = await this.engine.startup?.().catch((error: unknown) => {
+      this.toast.show(message(error), "error");
+      return null;
+    });
+    if (first) await this.open(first);
+  }
+
+  // --- Opening ---
+
+  private async choose(): Promise<void> {
+    if (!(await this.confirmDiscard())) return;
+    const choose = this.engine.choose?.bind(this.engine);
+    if (!choose) {
+      this.fileInput.click();
+      return;
+    }
+    await this.guard(async () => {
+      const opened = await choose();
+      if (opened) await this.open(opened);
+    });
+  }
+
+  private async openFile(file: File): Promise<void> {
+    if (!(await this.confirmDiscard())) return;
+    await this.guard(async () => {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const opened = isProject(file.name)
+        ? await this.engine.openProject(bytes)
+        : await this.engine.openPhoto(file.name, bytes);
+      await this.open(opened);
+    });
+  }
+
+  private async openSample(sample: Sample): Promise<void> {
+    if (!(await this.confirmDiscard())) return;
+    await this.guard(async () => {
+      const url = `${this.options.base}samples/${sample.id}.webp`;
+      const bytes = await this.options.fetchBytes(url);
+      await this.open(await this.engine.openPhoto(`${sample.id}.webp`, bytes));
+    });
+  }
+
+  private async open(opened: Opened): Promise<void> {
+    const doc = opened.document ?? emptyDocument(opened.width, opened.height);
+    this.history.reset(doc);
+    this.savedDoc = doc;
+    this.photoName = opened.name;
+    this.region = null;
+    this.layer = doc.layers.at(-1)?.id ?? null;
+    this.app.dataset.state = "editing";
+    this.stage.setPhoto(opened.name, doc);
+    this.setTool("select");
+    this.chrome.setTitle(opened.name, opened.width, opened.height);
+    this.refresh();
+    this.requestPreview();
+    const [original, thumbnails] = await Promise.all([
+      this.engine.original(),
+      this.engine.thumbnails(),
+    ]);
+    this.originalUrl = swapUrl(this.originalUrl, original);
+    this.stage.showOriginal(this.originalUrl);
+    for (const url of Object.values(this.thumbnails)) URL.revokeObjectURL(url);
+    this.thumbnails = Object.fromEntries(
+      Object.entries(thumbnails).map(([effect, blob]) => [
+        effect,
+        URL.createObjectURL(blob),
+      ]),
+    );
+    this.refresh();
+    // A new photo starts with its faces found. A project keeps the regions it was saved with
+    if (!opened.document) await this.findFaces(true);
+  }
+
+  /** Asks before throwing away unsaved edits. True when it is fine to go on */
+  private async confirmDiscard(): Promise<boolean> {
+    if (!this.unsaved) return true;
+    const answer = await this.dialog({
+      title: "Discard your edits?",
+      text: `${this.photoName} has edits that are not saved in a project.`,
+      actions: [
+        { value: "keep", label: "Keep editing" },
+        { value: "discard", label: "Discard edits", tone: "danger" },
+      ],
+    });
+    return answer === "discard";
+  }
+
+  // --- Editing ---
+
+  /** Makes a change to the open document, records it, redraws, and asks for a preview */
+  private edit(
+    change: (doc: MaskDocument) => MaskDocument,
+    key: string | null = null,
+  ): void {
+    if (!this.doc) return;
+    this.history.push(change(this.doc), key);
+    this.refresh();
+    this.requestPreview();
+  }
+
+  private selectRegion(id: string | null): void {
+    this.region = id;
+    if (id) this.panel.showTab("regions");
+    this.refresh();
+  }
+
+  private drawRegion(shape: Shape, box: Box): void {
+    const doc = this.doc;
+    if (!doc) return;
+    const id = nextId("r", doc.regions);
+    const region = { id, shape, ...box, feather: 0 };
+    region.feather =
+      Math.round(featherFromPercent(region, DRAWN_FEATHER) * 10) / 10;
+    this.region = id;
+    this.edit((current) => addRegions(current, [region]));
+    this.setTool("select");
+  }
+
+  private removeRegion(id: string): void {
+    if (this.region === id) this.region = null;
+    this.edit((doc) => removeRegion(doc, id));
+  }
+
+  private regionFeather(id: string, percent: number, live: boolean): void {
+    const doc = this.doc;
+    const region = doc?.regions.find((r) => r.id === id);
+    if (!doc || !region) return;
+    const feather = Math.round(featherFromPercent(region, percent) * 10) / 10;
+    this.history.push(updateRegion(doc, id, { feather }), `feather:${id}`);
+    this.afterSlider(live);
+  }
+
+  private layerAmount(id: string, amount: number, live: boolean): void {
+    if (!this.doc) return;
+    this.history.push(updateLayer(this.doc, id, { amount }), `amount:${id}`);
+    this.afterSlider(live);
+  }
+
+  /** While a slider moves only the stage and the preview update. Letting go redraws the panel */
+  private afterSlider(live: boolean): void {
+    if (live) this.stage.setDocument(this.doc as MaskDocument, this.region);
+    else {
+      this.history.seal();
+      this.refresh();
+    }
+    this.requestPreview();
+  }
+
+  private addLayer(effect: Effect): void {
+    if (!this.doc) return;
+    const next = addLayer(this.doc, effect);
+    this.layer = next.layers.at(-1)?.id ?? null;
+    this.panel.showTab("layers");
+    this.edit(() => next);
+  }
+
+  private async findFaces(automatic = false): Promise<void> {
+    const doc = this.doc;
+    if (!doc || this.findingFaces) return;
+    this.findingFaces = true;
+    this.refresh();
+    try {
+      const faces = await this.engine.findFaces(nextRegionNumber(doc));
+      // The document may have changed during the search, so the faces join the current one
+      if (faces.length > 0) {
+        this.edit((current) => addRegions(current, faces));
+        if (!this.options.reduceMotion)
+          this.stage.revealRegions(faces.map((f) => f.id));
+        this.toast.show(
+          `Found ${faces.length === 1 ? "1 face" : `${faces.length} faces`}.`,
+        );
+      } else if (!automatic)
+        this.toast.show("No faces found. Draw a region on the photo instead.");
+      if (automatic) {
+        // The search was part of opening, so it is not a step to undo
+        this.history.reset(this.doc);
+        this.savedDoc = this.doc;
+      }
+    } catch (error) {
+      this.toast.show(message(error), "error");
+    } finally {
+      this.findingFaces = false;
+      this.refresh();
+    }
+  }
+
+  private undo(): void {
+    if (this.history.undo()) this.afterHistory();
+  }
+
+  private redo(): void {
+    if (this.history.redo()) this.afterHistory();
+  }
+
+  /** Clears selections that point at regions or layers the restored document does not have */
+  private afterHistory(): void {
+    const doc = this.doc as MaskDocument;
+    if (!doc.regions.some((r) => r.id === this.region)) this.region = null;
+    if (!doc.layers.some((l) => l.id === this.layer)) this.layer = null;
+    this.refresh();
+    this.requestPreview();
+  }
+
+  private nudge(dx: number, dy: number): void {
+    const region = this.doc?.regions.find((r) => r.id === this.region);
+    if (!region) return;
+    const moved = { x: region.x + dx, y: region.y + dy };
+    this.edit(
+      (doc) => updateRegion(doc, region.id, moved),
+      `nudge:${region.id}`,
+    );
+  }
+
+  // --- Preview ---
+
+  private requestPreview(): void {
+    this.dirty = true;
+    if (!this.rendering) void this.renderPreviews();
+  }
+
+  private async renderPreviews(): Promise<void> {
+    this.rendering = true;
+    const slow = window.setTimeout(
+      () => this.app.classList.add("working"),
+      180,
+    );
+    while (this.dirty && this.doc) {
+      this.dirty = false;
+      try {
+        const blob = await this.engine.preview(this.doc);
+        this.previewUrl = swapUrl(this.previewUrl, blob);
+        this.stage.showPreview(this.previewUrl);
+      } catch (error) {
+        this.toast.show(message(error), "error");
+      }
+    }
+    window.clearTimeout(slow);
+    this.app.classList.remove("working");
+    this.rendering = false;
+  }
+
+  // --- Saving ---
+
+  private async save(saveAs = false): Promise<void> {
+    const doc = this.doc;
+    if (!doc) return;
+    await this.guard(async () => {
+      const saved = await this.engine.saveProject(doc, saveAs);
+      if (!saved) return;
+      this.savedDoc = doc;
+      this.toast.show(
+        saved.path ? `Saved ${saved.name}.` : `Downloaded ${saved.name}.`,
+      );
+      this.refresh();
+    });
+  }
+
+  private async exportPhoto(): Promise<void> {
+    const doc = this.doc;
+    if (!doc) return;
+    const { action, choice } = readAnswer(
+      await this.dialog({
+        title: "Export the photo",
+        text: "The full-size photo, with every visible layer.",
+        choices: FORMATS,
+        chosen: this.settings.format,
+        actions: [
+          { value: "cancel", label: "Cancel" },
+          { value: "export", label: "Export", tone: "primary" },
+        ],
+      }),
+    );
+    if (action !== "export") return;
+    const format = choice as ExportFormat;
+    this.settings.format = format;
+    saveSettings(this.options.storage, this.settings);
+    await this.guard(async () => {
+      this.toast.show("Exporting the full-size photo.");
+      const saved = await this.engine.exportImage(doc, format);
+      if (saved)
+        this.toast.show(
+          saved.path ? `Exported ${saved.name}.` : `Downloaded ${saved.name}.`,
+        );
+    });
+  }
+
+  private async batch(): Promise<void> {
+    const doc = this.doc;
+    const run = this.engine.runBatch?.bind(this.engine);
+    if (!doc || !run) return;
+    const hasRegions = doc.regions.length > 0;
+    const { action, choice } = readAnswer(
+      await this.dialog({
+        title: "Edit a folder of photos",
+        text:
+          "These layers go on every photo in a folder. You choose the folder with the photos, " +
+          "then the folder for the results. The originals are not changed.",
+        choices: [
+          {
+            value: "faces",
+            label: "Find the faces in each photo",
+            note: "For portraits, groups and pets",
+          },
+          {
+            value: "keep",
+            label: "Keep these regions",
+            note: hasRegions
+              ? "Scaled to each photo's size"
+              : "This photo has no regions",
+            disabled: !hasRegions,
+          },
+        ],
+        chosen: "faces",
+        actions: [
+          { value: "cancel", label: "Cancel" },
+          { value: "run", label: "Choose folders", tone: "primary" },
+        ],
+      }),
+    );
+    if (action !== "run") return;
+    await this.guard(async () => {
+      const result = await run(
+        doc,
+        this.settings.format,
+        choice !== "keep",
+        (step) =>
+          this.toast.show(
+            `Editing ${step.done} of ${step.total}: ${step.name}`,
+            "info",
+            0,
+          ),
+      );
+      if (!result) return;
+      const skipped = result.skipped.map((s) => s.name);
+      const saved = `Saved ${result.saved} ${result.saved === 1 ? "photo" : "photos"}`;
+      this.toast.show(
+        `${saved} to ${result.folder}.` +
+          (skipped.length
+            ? ` Skipped ${skipped.length}: ${skipped.join(", ")}.`
+            : ""),
+        skipped.length ? "error" : "info",
+        9000,
+      );
+    });
+  }
+
+  // --- The interface ---
+
+  private refresh(): void {
+    const doc = this.doc;
+    const state: PanelState = {
+      doc,
+      region: this.region,
+      layer: this.layer,
+      thumbnails: this.thumbnails,
+      findingFaces: this.findingFaces,
+    };
+    this.panel.render(state);
+    if (doc) this.stage.setDocument(doc, this.region);
+    const ready =
+      this.app.dataset.state !== "starting" &&
+      this.app.dataset.state !== "failed";
+    const editing = doc !== null;
+    this.chrome.enable("undo", this.history.canUndo);
+    this.chrome.enable("redo", this.history.canRedo);
+    this.chrome.enable("open", ready);
+    this.chrome.enable("more", ready);
+    for (const name of [
+      "save",
+      "export",
+      "compare",
+      "zoom-in",
+      "zoom-out",
+      "fit",
+    ])
+      this.chrome.enable(name, editing);
+    this.chrome.enableTools(editing);
+    this.app.classList.toggle("unsaved", this.unsaved);
+  }
+
+  private setTool(tool: Tool): void {
+    this.stage.setTool(tool);
+    this.chrome.setTool(tool);
+  }
+
+  private toggleCompare(): void {
+    const on = !this.stage.isComparing;
+    this.stage.setCompare(on);
+    this.chrome.setComparing(on);
+  }
+
+  /** Something slow is loading. Shown on the welcome card, or as a message while editing */
+  private status(text: string | null): void {
+    if (!this.doc) this.welcome.setNote(text ? `${text}.` : null);
+    else if (text) this.toast.show(`${text}.`, "info", 0);
+    else this.toast.hide();
+  }
+
+  private async more(): Promise<void> {
+    const desktop = this.engine.kind === "desktop";
+    const editing = this.doc !== null;
+    const answer = await this.dialog({
+      title: "More",
+      menu: true,
+      actions: [
+        ...(desktop && editing
+          ? [
+              { value: "save-as", label: "Save as a new project" },
+              { value: "batch", label: "Edit a folder of photos" },
+            ]
+          : []),
+        ...(desktop
+          ? []
+          : [{ value: "desktop", label: "Get the desktop app" }]),
+        { value: "shortcuts", label: "Keyboard shortcuts" },
+        { value: "about", label: "About MaskLight" },
+      ],
+    });
+    if (answer === "save-as") await this.save(true);
+    else if (answer === "batch") await this.batch();
+    else if (answer === "desktop")
+      window.location.href = `${this.options.site}#download`;
+    else if (answer === "shortcuts")
+      await this.dialog({
+        title: "Keyboard shortcuts",
+        body: shortcutsBody(this.options.mac),
+        actions: [{ value: "close", label: "Close", tone: "primary" }],
+      });
+    else if (answer === "about")
+      await this.dialog({
+        title: "About MaskLight",
+        text: desktop
+          ? "The desktop app runs Python on this computer, in a pywebview window."
+          : "This web app runs the same Python as the desktop app, in your browser through Pyodide.",
+        body: aboutBody(this.versions),
+        actions: [{ value: "close", label: "Close", tone: "primary" }],
+      });
+  }
+
+  private dialog(options: DialogOptions): Promise<string | null> {
+    return showDialog(this.app, options);
+  }
+
+  /** Runs an engine call and shows its error, if any, as a message */
+  private async guard(work: () => Promise<void>): Promise<void> {
+    try {
+      await work();
+    } catch (error) {
+      this.toast.show(message(error), "error", 7000);
+    }
+  }
+
+  // --- Keyboard, drag and drop ---
+
+  private listen(): void {
+    window.addEventListener("keydown", (event) => {
+      if (this.app.querySelector("dialog[open]")) return;
+      const command = commandFor(event, {
+        mac: this.options.mac,
+        editing: this.doc !== null,
+        regionSelected: this.region !== null,
+      });
+      if (!command) return;
+      event.preventDefault();
+      this.run(command);
+    });
+    window.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      this.app.classList.add("dropping");
+    });
+    window.addEventListener("dragleave", (event) => {
+      if (!event.relatedTarget) this.app.classList.remove("dropping");
+    });
+    window.addEventListener("drop", (event) => {
+      event.preventDefault();
+      this.app.classList.remove("dropping");
+      const file = event.dataTransfer?.files[0];
+      if (file && this.app.dataset.state !== "starting")
+        void this.openFile(file);
+    });
+    window.addEventListener("beforeunload", (event) => {
+      if (this.engine.kind === "browser" && this.unsaved)
+        event.preventDefault();
+    });
+  }
+}
+
+/** The text of an error of any kind */
+const message = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
+/** Replaces an object URL with a new one for this blob, freeing the old one */
+function swapUrl(old: string | null, blob: Blob): string {
+  if (old) URL.revokeObjectURL(old);
+  return URL.createObjectURL(blob);
+}
