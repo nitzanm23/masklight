@@ -16,7 +16,7 @@ dependencies = ["numpy>=1.26"]
 [project.optional-dependencies]
 # Reading and writing image files and finding faces. OpenCV 5 no longer has CascadeClassifier, so
 # detection stays on OpenCV 4.
-full = ["opencv-python-headless>=4.10,<5", "pillow>=10.4"]
+full = ["opencv-python-headless>=4.10,<6", "pillow>=10.4"]
 # The desktop window
 desktop = ["masklight[full]", "pywebview>=6.2"]
 dev = ["masklight[full]", "pytest>=8", "ruff>=0.12", "mypy>=1.15"]
