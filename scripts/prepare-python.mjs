@@ -2,7 +2,8 @@
  * MaskLight: puts the Python runtime in public/python/ before "vite dev", "vite build" and the
  * tests.
  *
- * - Pyodide (Python compiled to WebAssembly) is copied from node_modules.
+ * - Pyodide (Python compiled to WebAssembly) is copied from node_modules, with its shared memory
+ *   made on first use (scripts/lazy-memory.mjs).
  * - NumPy, Pillow and OpenCV are Pyodide's own builds of them. They are downloaded once from
  *   Pyodide's package host and checked against the SHA-256 in pyodide-lock.json, the list that
  *   ships with this exact Pyodide version.
@@ -19,12 +20,12 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
+import { lazySharedMemory } from "./lazy-memory.mjs";
 
 const OUT = "public/python";
 const PYODIDE = "node_modules/pyodide";
 
 const PYODIDE_FILES = [
-  "pyodide.asm.mjs",
   "pyodide.asm.wasm",
   "python_stdlib.zip",
   "pyodide-lock.json",
@@ -45,6 +46,16 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 mkdirSync(`${OUT}/pyodide`, { recursive: true });
 for (const file of PYODIDE_FILES)
   copyFileSync(`${PYODIDE}/${file}`, `${OUT}/pyodide/${file}`);
+
+// Pyodide's JavaScript is copied through the change, and written only when it differs
+const loader = lazySharedMemory(
+  readFileSync(`${PYODIDE}/pyodide.asm.mjs`, "utf8"),
+);
+if (!loader.changed)
+  console.warn("Pyodide's shared memory code changed: copied it unchanged");
+const asm = `${OUT}/pyodide/pyodide.asm.mjs`;
+if (!existsSync(asm) || readFileSync(asm, "utf8") !== loader.code)
+  writeFileSync(asm, loader.code);
 
 /** @type {Record<string, string>} */
 const runtime = {};

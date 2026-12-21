@@ -96,6 +96,7 @@ All of it is one Python package. The [desktop app](#-getting-started) shows a Ty
 - **Installers built in CI:** On a version tag, GitHub Actions builds the app with PyInstaller on macOS (Apple silicon and Intel) and Windows, runs `--self-test` on each build (open a sample, find its face, render, export), then makes the `.dmg` images and an Inno Setup installer and publishes a release.
 - **Haar cascades need OpenCV 4:** OpenCV 5 removed `CascadeClassifier`, so `masklight[full]` pins OpenCV below 5.
 - **Self-hosted Python for the web:** Pyodide comes from npm, and the NumPy, Pillow and OpenCV wheels are checked against the SHA-256 in Pyodide's lock file, then served from the site itself. OpenCV (11 MB) loads only for the first face search.
+- **A quiet console:** Pyodide makes a shared memory as it loads, for a sleep this project never uses, and browsers warn about that on any site that isn't cross-origin isolated, which GitHub Pages can't be. The build changes that one line so the memory is made on first use (`scripts/lazy-memory.mjs`, with a test).
 
 ---
 
@@ -126,7 +127,7 @@ flowchart LR
 
 ## 🧪 Testing
 
-**95 Python tests** with pytest, and **58 TypeScript tests** with Vitest:
+**95 Python tests** with pytest, and **60 TypeScript tests** with Vitest:
 
 ```bash
 cd python && pytest    # the package and the desktop API
@@ -142,6 +143,7 @@ npm test               # the editor, the pages, and the package inside Pyodide
 | `python/tests/test_batch_and_cli.py`            | A folder with a broken file and hidden files, names never overwritten, faces or kept regions, every CLI command                                     |
 | `python/tests/test_desktop.py`                  | The desktop API with fake dialogs: cancel, save then save again, export names, batch progress, versions, the self-test                              |
 | `tests/python.test.ts`                          | The package inside Pyodide, in Node, with the web app's own wheels and glue code. The effect ranges match the editor's                              |
+| `tests/lazy-memory.test.ts`                     | The change to Pyodide's shared memory, made against the real Pyodide file                                                                           |
 | `tests/editor.test.ts`                          | The whole editor in happy-dom with a fake engine: faces, layers, undo, a slider drag as one step, Delete, keys, saving, the fit button, Home, About |
 | `tests/keys.test.ts`                            | Every keyboard shortcut on a Mac and elsewhere, keys left to text fields and buttons, the saved export format                                       |
 | `tests/engines.test.ts`                         | The browser engine with a fake worker, and the desktop engine with a fake pywebview API, base64 and batch progress                                  |
@@ -185,7 +187,7 @@ masklight/
 │   ├── styles/             # tokens, base, site, and editor/ (layout, stage, panel, dialogs, narrow)
 │   └── samples.json        # the sample photos and their sizes (generated)
 ├── packaging/              # PyInstaller spec, app icons, Inno Setup script, disk image script
-├── scripts/                # prepare-python.mjs, prepare_samples.py, verify-build.mjs
+├── scripts/                # prepare-python.mjs, lazy-memory.mjs, prepare_samples.py, verify-build.mjs
 ├── tests/                  # Vitest tests
 ├── docs/                   # demo GIF, screenshots, signatures
 ├── public/                 # logo, icons, samples, before and after, social preview, manifest, sitemap
@@ -288,7 +290,7 @@ Dependabot opens grouped monthly updates for npm, pip, and the workflows' action
 
 - **Artwork:** The logo, icons and app icon are my own design.
 - **Sample photos:** The portrait, the astronaut, the dog and the cat are AI-generated images of my own, made for this project. No real person is shown.
-- **Libraries:** NumPy (BSD), OpenCV and its Haar cascades (Apache 2.0 and BSD, loaded from the OpenCV package, not copied here), Pillow (MIT-CMU), pywebview (BSD), PyInstaller (GPL 2.0 with an exception that allows any license for the apps it builds), Pyodide and its NumPy, Pillow and OpenCV builds (MPL 2.0, with each package's own license).
+- **Libraries:** NumPy (BSD), OpenCV and its Haar cascades (Apache 2.0 and BSD, loaded from the OpenCV package, not copied here), Pillow (MIT-CMU), pywebview (BSD), PyInstaller (GPL 2.0 with an exception that allows any license for the apps it builds), Pyodide and its NumPy, Pillow and OpenCV builds (MPL 2.0, with each package's own license). One line of Pyodide is changed at build time by `scripts/lazy-memory.mjs`.
 - **Font:** Geist (OFL 1.1, self-hosted with [Fontsource](https://fontsource.org/)).
 - **License:** My own code is released under the [MIT License](LICENSE). Third-party assets above keep their own terms.
 
