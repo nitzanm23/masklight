@@ -71,7 +71,10 @@ describe("masklight in Pyodide", () => {
     const versions = JSON.parse(
       python.runPython("json.dumps(versions())") as string,
     );
-    expect(versions.masklight).toBe("1.0.0");
+    const { version } = JSON.parse(
+      readFileSync(resolve("package.json"), "utf8"),
+    ) as { version: string };
+    expect(versions.masklight).toBe(version);
     expect(versions.python).toMatch(/^3\.1[2-9]/);
     expect(versions.opencv).toBeUndefined();
   });

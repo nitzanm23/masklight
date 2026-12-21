@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "masklight"
-version = "1.0.0"
+version = "1.0.1"
 description = "Find the faces in a photo or draw your own regions, and give each one its own stack of effects."
 readme = "README.md"
 license = "MIT"

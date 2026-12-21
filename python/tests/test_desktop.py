@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from PIL import Image
 
+import masklight
 from masklight.desktop.api import DesktopApi, from_text, to_text
 from masklight.desktop.app import ICON, brand_macos
 from masklight.desktop.selftest import run
@@ -134,7 +135,7 @@ def test_self_test_fails_without_the_editor(
 
 def test_versions_list_python_and_the_libraries() -> None:
     found = DesktopApi(FakeDialogs()).versions()
-    assert found["masklight"] == "1.0.0"
+    assert found["masklight"] == masklight.__version__
     assert {"python", "numpy", "pillow", "opencv"} <= set(found)
 
 

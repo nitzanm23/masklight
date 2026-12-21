@@ -1,6 +1,6 @@
 {
   "name": "masklight",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "A photo editor for faces and regions, with soft masks and effect layers, written in Python and running on the desktop and in the browser.",
   "license": "MIT",
