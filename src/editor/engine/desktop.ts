@@ -158,15 +158,27 @@ export class DesktopEngine implements Engine {
   }
 }
 
-/** Waits for pywebview to set up window.pywebview.api, which happens after the page loads */
+/** Whether pywebview has finished putting the API's functions on the window */
+const complete = (): boolean =>
+  typeof window.pywebview?.api?.versions === "function";
+
+/**
+ * pywebview's API, once every function is on it. pywebview creates window.pywebview.api first
+ * and adds the functions a moment later, so an early check can find the object still empty. The
+ * pywebviewready event usually marks the moment, and a short poll covers a load that missed it.
+ */
 export function waitForDesktop(): Promise<DesktopApi> {
   return new Promise((resolve) => {
-    if (window.pywebview?.api) resolve(window.pywebview.api);
-    else
-      window.addEventListener(
-        "pywebviewready",
-        () => resolve((window.pywebview as { api: DesktopApi }).api),
-        { once: true },
-      );
+    const check = () => {
+      if (!complete()) return false;
+      window.removeEventListener("pywebviewready", onReady);
+      clearInterval(poll);
+      resolve(window.pywebview!.api);
+      return true;
+    };
+    const onReady = () => void check();
+    window.addEventListener("pywebviewready", onReady);
+    const poll = setInterval(check, 50);
+    check();
   });
 }
