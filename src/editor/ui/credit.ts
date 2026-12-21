@@ -1,9 +1,9 @@
 /**
  * MaskLight: the two credit lines every NM Dev page ends with.
  *
- * "Desktop app · Portfolio demonstration", then "© <year> MaskLight. Built by </> NM Dev.",
- * the same words and mark as the product page's footer. The web app shows them on its welcome
- * card, and both apps show them in About.
+ * "Desktop and web app · Portfolio demonstration", then
+ * "© <year> MaskLight. Built by </> NM Dev.", the same words and mark as the product page's footer.
+ * The web app shows them on its welcome card, and both apps show them in About.
  */
 
 import { h } from "../dom";
@@ -31,7 +31,7 @@ export function credit(
   return h(
     "footer",
     { class: className },
-    h("p", {}, "Desktop app · Portfolio demonstration"),
+    h("p", {}, "Desktop and web app · Portfolio demonstration"),
     h(
       "p",
       {},

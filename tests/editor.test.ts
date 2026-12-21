@@ -239,7 +239,7 @@ describe("the controls", () => {
     $<HTMLButtonElement>('dialog button[value="about"]').click();
     await flush(2);
     const lines = $$(".about-credit p").map((p) => p.textContent);
-    expect(lines[0]).toBe("Desktop app · Portfolio demonstration");
+    expect(lines[0]).toBe("Desktop and web app · Portfolio demonstration");
     expect(lines[1]).toMatch(/^© \d{4} MaskLight\. Built by \u00a0NM Dev\.$/);
     expect($<HTMLAnchorElement>(".about-credit a").href).toBe(
       "https://nm-dev.com/",

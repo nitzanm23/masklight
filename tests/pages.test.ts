@@ -83,7 +83,7 @@ describe("the product page", () => {
     const footer = [...page.querySelectorAll(".site-footer p")].map((p) =>
       p.textContent?.replace(/\s+/g, " ").trim(),
     );
-    expect(footer[0]).toBe("Desktop app · Portfolio demonstration");
+    expect(footer[0]).toBe("Desktop and web app · Portfolio demonstration");
     expect(footer[1]).toMatch(/^© \d{4} MaskLight\. Built by NM Dev\.$/);
   });
 
