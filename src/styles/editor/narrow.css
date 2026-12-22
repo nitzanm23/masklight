@@ -22,6 +22,7 @@
     height: 30px;
   }
 
+  /* Redo moves into More, as editor.ts's NARROW says */
   .bar-button.labelled span,
   .divider,
   .bar-button.redo {

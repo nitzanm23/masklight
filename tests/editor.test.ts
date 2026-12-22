@@ -252,6 +252,31 @@ describe("the controls", () => {
 });
 
 describe("the panel on a phone", () => {
+  it("offers Redo in More, since the top bar has no room for it there", async () => {
+    const { previews } = await start();
+    await openSample();
+    $<HTMLButtonElement>('[data-key="add:pixelate"]').click();
+    await flush();
+    press("z", { ctrlKey: true });
+    await flush();
+    expect(previews.at(-1)?.layers).toHaveLength(0);
+    const wide = window.matchMedia;
+    window.matchMedia = (query: string) =>
+      ({
+        ...wide(query),
+        matches: query === "(max-width: 899px)",
+      }) as MediaQueryList;
+    try {
+      $<HTMLButtonElement>(".bar-button.more").click();
+      await flush(2);
+      $<HTMLButtonElement>('dialog button[value="redo"]').click();
+      await flush();
+      expect(previews.at(-1)?.layers[0]?.effect).toBe("pixelate");
+    } finally {
+      window.matchMedia = wide;
+    }
+  });
+
   it("marks the tab it shows", async () => {
     await start();
     await openSample();

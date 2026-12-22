@@ -127,29 +127,29 @@ flowchart LR
 
 ## 🧪 Testing
 
-**95 Python tests** with pytest, and **63 TypeScript tests** with Vitest:
+**95 Python tests** with pytest, and **64 TypeScript tests** with Vitest:
 
 ```bash
 cd python && pytest    # the package and the desktop API
 npm test               # the editor, the pages, and the package inside Pyodide
 ```
 
-| File                                            | What it checks                                                                                                                                      |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `python/tests/test_effects.py`                  | Blur and pixelate match plain loops pixel for pixel on a crop of a real photo. Every effect's range, zero and extremes                              |
-| `python/tests/test_regions.py`                  | Hard and soft edges, ellipses, regions past the edge of the photo, overlaps, inside and outside                                                     |
-| `python/tests/test_document_and_render.py`      | Documents in both directions, readable errors for bad ones, layer order, chosen regions, hidden layers, preview scaling                             |
-| `python/tests/test_session_and_project.py`      | Opening, faces in pixels of the original, previews, exports, thumbnails, projects and damaged project files                                         |
-| `python/tests/test_batch_and_cli.py`            | A folder with a broken file and hidden files, names never overwritten, faces or kept regions, every CLI command                                     |
-| `python/tests/test_desktop.py`                  | The desktop API with fake dialogs: cancel, save then save again, export names, batch progress, versions, the self-test                              |
-| `tests/python.test.ts`                          | The package inside Pyodide, in Node, with the web app's own wheels and glue code. The effect ranges match the editor's                              |
-| `tests/lazy-memory.test.ts`                     | The change to Pyodide's shared memory, made against the real Pyodide file                                                                           |
-| `tests/editor.test.ts`                          | The whole editor in happy-dom with a fake engine: faces, layers, undo, a slider drag as one step, Delete, keys, saving, the fit button, Home, About |
-| `tests/keys.test.ts`                            | Every keyboard shortcut on a Mac and elsewhere, keys left to text fields and buttons, the saved export format                                       |
-| `tests/engines.test.ts`                         | The browser engine with a fake worker, and the desktop engine with a fake pywebview API, base64 and batch progress                                  |
-| `tests/model.test.ts`, `tests/geometry.test.ts` | Ids, layers, regions, soft edges, history, hit testing, dragging, zoom, and the download platform                                                   |
-| `tests/pages.test.ts`                           | Both pages' heads, icons, the download links, the footer, and the same version in all three places                                                  |
-| `tests/menu.test.ts`                            | The Menu button on narrow screens: hidden without the script, opens with focus on the first link, closes on Escape, a link or a click outside       |
+| File                                            | What it checks                                                                                                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `python/tests/test_effects.py`                  | Blur and pixelate match plain loops pixel for pixel on a crop of a real photo. Every effect's range, zero and extremes                                                       |
+| `python/tests/test_regions.py`                  | Hard and soft edges, ellipses, regions past the edge of the photo, overlaps, inside and outside                                                                              |
+| `python/tests/test_document_and_render.py`      | Documents in both directions, readable errors for bad ones, layer order, chosen regions, hidden layers, preview scaling                                                      |
+| `python/tests/test_session_and_project.py`      | Opening, faces in pixels of the original, previews, exports, thumbnails, projects and damaged project files                                                                  |
+| `python/tests/test_batch_and_cli.py`            | A folder with a broken file and hidden files, names never overwritten, faces or kept regions, every CLI command                                                              |
+| `python/tests/test_desktop.py`                  | The desktop API with fake dialogs: cancel, save then save again, export names, batch progress, versions, the self-test                                                       |
+| `tests/python.test.ts`                          | The package inside Pyodide, in Node, with the web app's own wheels and glue code. The effect ranges match the editor's                                                       |
+| `tests/lazy-memory.test.ts`                     | The change to Pyodide's shared memory, made against the real Pyodide file                                                                                                    |
+| `tests/editor.test.ts`                          | The whole editor in happy-dom with a fake engine: faces, layers, undo, a slider drag as one step, Delete, keys, saving, the fit button, Home, About, Redo in More on a phone |
+| `tests/keys.test.ts`                            | Every keyboard shortcut on a Mac and elsewhere, keys left to text fields and buttons, the saved export format                                                                |
+| `tests/engines.test.ts`                         | The browser engine with a fake worker, and the desktop engine with a fake pywebview API, base64 and batch progress                                                           |
+| `tests/model.test.ts`, `tests/geometry.test.ts` | Ids, layers, regions, soft edges, history, hit testing, dragging, zoom, and the download platform                                                                            |
+| `tests/pages.test.ts`                           | Both pages' heads, icons, the download links, the footer, and the same version in all three places                                                                           |
+| `tests/menu.test.ts`                            | The Menu button on narrow screens: hidden without the script, opens with focus on the first link, closes on Escape, a link or a click outside                                |
 
 CI also runs Ruff and mypy in strict mode, and checks that the editor's list of sample photos matches `samples/`.
 

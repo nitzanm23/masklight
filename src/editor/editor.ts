@@ -42,6 +42,9 @@ import { aboutBody, shortcutsBody } from "./ui/help";
 import { Toast } from "./ui/toast";
 import { Welcome, type Sample } from "./ui/welcome";
 
+/** Where narrow.css hides Redo from the top bar. Keep the two in step */
+const NARROW = "(max-width: 899px)";
+
 export type { Sample } from "./ui/welcome";
 
 export interface EditorOptions {
@@ -627,10 +630,15 @@ export class Editor {
   private async more(): Promise<void> {
     const desktop = this.engine.kind === "desktop";
     const editing = this.doc !== null;
+    // On narrow screens the top bar has no room for Redo, so it waits here, for touch too
+    const narrow = matchMedia(NARROW).matches;
     const answer = await this.dialog({
       title: "More",
       menu: true,
       actions: [
+        ...(narrow && editing && this.history.canRedo
+          ? [{ value: "redo", label: "Redo" }]
+          : []),
         ...(desktop && editing
           ? [
               { value: "save-as", label: "Save as a new project" },
@@ -644,7 +652,8 @@ export class Editor {
         { value: "about", label: "About MaskLight" },
       ],
     });
-    if (answer === "save-as") await this.save(true);
+    if (answer === "redo") this.redo();
+    else if (answer === "save-as") await this.save(true);
     else if (answer === "batch") await this.batch();
     else if (answer === "desktop")
       window.location.href = `${this.options.site}#download`;
