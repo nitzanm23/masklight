@@ -5,7 +5,7 @@
 ; the Start menu, opens .masklight projects with a double-click, and has an uninstaller.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.0.2"
 #endif
 
 [Setup]
