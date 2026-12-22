@@ -158,7 +158,7 @@ export class Chrome {
       "picture",
       {},
       h("source", {
-        media: "(max-width: 640px)",
+        media: "(max-width: 520px)",
         srcset: `${base}brand/mark.svg`,
       }),
       h("img", {
