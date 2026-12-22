@@ -119,7 +119,7 @@ flowchart LR
 | `src/editor/`                   | The editor: its state and commands, the stage, the panel, history, keys       | Desktop app, browser  |
 | `src/editor/ui/`                | The controls around the photo, the welcome card, dialogs, messages, credit    | Desktop app, browser  |
 | `src/editor/engine/`            | The engine interface, its desktop and browser classes, and the Pyodide worker | Desktop app, browser  |
-| `src/site/`                     | The product page's before and after, and its download button                  | Browser               |
+| `src/site/`                     | The product page's before and after, its Menu button and its download button  | Browser               |
 | `packaging/`                    | The PyInstaller spec, app icons, the Windows installer, the macOS disk image  | GitHub Actions        |
 | `scripts/`                      | The Python runtime for the web app, the sample photos, build checks           | Node.js, Python       |
 
@@ -127,7 +127,7 @@ flowchart LR
 
 ## 🧪 Testing
 
-**95 Python tests** with pytest, and **60 TypeScript tests** with Vitest:
+**95 Python tests** with pytest, and **63 TypeScript tests** with Vitest:
 
 ```bash
 cd python && pytest    # the package and the desktop API
@@ -149,6 +149,7 @@ npm test               # the editor, the pages, and the package inside Pyodide
 | `tests/engines.test.ts`                         | The browser engine with a fake worker, and the desktop engine with a fake pywebview API, base64 and batch progress                                  |
 | `tests/model.test.ts`, `tests/geometry.test.ts` | Ids, layers, regions, soft edges, history, hit testing, dragging, zoom, and the download platform                                                   |
 | `tests/pages.test.ts`                           | Both pages' heads, icons, the download links, the footer, and the same version in all three places                                                  |
+| `tests/menu.test.ts`                            | The Menu button on narrow screens: hidden without the script, opens with focus on the first link, closes on Escape, a link or a click outside       |
 
 CI also runs Ruff and mypy in strict mode, and checks that the editor's list of sample photos matches `samples/`.
 
@@ -183,7 +184,7 @@ masklight/
 │   ├── editor/             # editor, stage, panel, model, history, geometry, keys, settings, files
 │   │   ├── ui/             # top bar and tools, welcome card, dialogs, messages, help, credit
 │   │   └── engine/         # the engine interface, the desktop and browser engines, the worker
-│   ├── site/               # the product page's script
+│   ├── site/               # the product page's script and its Menu button
 │   ├── styles/             # tokens, base, site, and editor/ (layout, stage, panel, dialogs, narrow)
 │   └── samples.json        # the sample photos and their sizes (generated)
 ├── packaging/              # PyInstaller spec, app icons, Inno Setup script, disk image script
@@ -272,7 +273,7 @@ Dependabot opens grouped monthly updates for npm, pip, and the workflows' action
   <br />
   <img src="./docs/screenshots/editor.jpg" alt="The editor with the portrait: the face in its soft oval, the background pixelated, and the pixelate layer open in the panel" width="49%" />
   <img src="./docs/screenshots/welcome.jpg" alt="The editor before a photo is open: the welcome card with the open button and four sample photos" width="49%" />
-  <img src="./docs/screenshots/product-page.jpg" alt="The product page: the headline, the download and web app buttons, and the astronaut's before and after" width="49%" />
+  <img src="./docs/screenshots/product-page.jpg" alt="The product page: the astronaut's before and after set up like the editor, with the face's region and the layers panel, beside the headline and the download buttons" width="49%" />
 </details>
 
 ---

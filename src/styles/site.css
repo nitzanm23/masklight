@@ -1,9 +1,10 @@
 /**
  * MaskLight: the product page.
  *
- * The same night and glass as the editor. The hero's after photo glows behind the top of the
- * page, and the before and after sits on glass beside the headline, so the first thing on the
- * page is the editor's real result to drag across.
+ * The same night and glass as the editor. The hero is set up like the editor's canvas: the
+ * before and after on the left, with the face's region drawn on it and the layers panel
+ * floating over its edge, and the headline on the right. How it works is a stack of rows like
+ * the layers panel.
  */
 
 body {
@@ -48,7 +49,7 @@ main {
 
 .site-header {
   position: relative;
-  z-index: 2;
+  z-index: 10;
   display: flex;
   align-items: center;
   gap: 28px;
@@ -81,6 +82,11 @@ main {
   color: var(--text);
 }
 
+/* The Menu button and its panel, on narrow screens only (src/site/menu.ts) */
+.menu-button {
+  display: none;
+}
+
 .primary.small {
   min-height: 36px;
   padding: 0 14px;
@@ -92,7 +98,7 @@ main {
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: center;
   gap: 56px;
   max-width: 1200px;
@@ -153,7 +159,10 @@ main {
 
 /* ---------- Before and after ---------- */
 
+/* The photo comes first on wide screens, like the canvas in the editor, and second on narrow */
 .compare {
+  position: relative;
+  order: -1;
   margin: 0;
   padding: 12px;
   border-radius: 30px;
@@ -257,6 +266,108 @@ main {
   font-size: var(--size-small);
 }
 
+/* The face's region: a soft-edged oval with its handles, as the editor draws it */
+.region {
+  position: absolute;
+  top: 11%;
+  left: 23%;
+  width: 55%;
+  height: 43%;
+  border: 1.5px dashed rgb(255 211 138 / 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgb(255 181 71 / 0.08);
+  pointer-events: none;
+}
+
+.region::before,
+.region::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border: 1.5px solid var(--light-soft);
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.region::before {
+  left: -5px;
+}
+
+.region::after {
+  right: -5px;
+}
+
+.region-tag {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--light);
+  color: var(--light-ink);
+  font-size: 0.7rem;
+  font-weight: 600;
+  transform: translate(-50%, -50%);
+}
+
+/* The layers panel floats over the photo's edge, as it floats over the canvas */
+.layers-panel {
+  position: absolute;
+  right: -44px;
+  bottom: 130px;
+  width: 220px;
+  padding: 12px;
+  border-radius: var(--radius-item);
+  font-size: var(--size-small);
+  pointer-events: none;
+}
+
+.layers-title {
+  margin-bottom: 8px;
+  color: var(--faint);
+  font-weight: 600;
+}
+
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: var(--well);
+  color: var(--text);
+}
+
+.layer-row + .layer-row {
+  margin-top: 4px;
+}
+
+.layer-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.layer-swatch.contrast {
+  background: linear-gradient(135deg, #fff 50%, #111 50%);
+}
+
+.layer-swatch.mono {
+  background: linear-gradient(90deg, #ddd, #555);
+}
+
+.layer-swatch.blur {
+  background: radial-gradient(circle, #9fb4ff, transparent 75%);
+}
+
+.scope {
+  margin-left: auto;
+  color: var(--light-soft);
+}
+
 /* ---------- Sections ---------- */
 
 .section {
@@ -288,34 +399,48 @@ main {
   letter-spacing: -0.01em;
 }
 
+/* The three steps as rows of one panel, numbered because they happen in order */
 .steps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  max-width: 820px;
   margin-top: 32px;
+  padding: 8px;
+  border-radius: var(--radius-panel);
   counter-reset: step;
 }
 
 .step {
-  padding: 24px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 20px 18px;
   counter-increment: step;
+}
+
+.step + .step {
+  border-top: 1px solid var(--line);
 }
 
 .step::before {
   content: counter(step);
+  grid-row: span 2;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-bottom: 18px;
-  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: var(--light-wash);
   color: var(--light-soft);
   font-weight: 600;
   box-shadow: inset 0 0 0 1px rgb(255 181 71 / 0.4);
 }
 
-.step p,
+.step p {
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
 .place p {
   margin-top: 8px;
   color: var(--muted);
@@ -495,9 +620,15 @@ main {
   }
 
   .compare {
+    order: 0;
     max-width: 440px;
     width: 100%;
     margin: 0 auto;
+  }
+
+  .layers-panel {
+    right: 12px;
+    bottom: 64px;
   }
 
   .steps,
@@ -518,11 +649,75 @@ main {
     padding: 16px 20px;
   }
 
+  .site-header {
+    flex-wrap: wrap;
+  }
+
+  /* Without the script, the links wrap onto a row of their own under the header */
   .site-nav {
-    display: none;
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+
+  /* With scripting on, the links fold behind the Menu button from the first paint, so
+     nothing moves when the script arrives */
+  @media (scripting: enabled) {
+    .menu-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-control);
+      background: var(--glass);
+      color: var(--text);
+      font: inherit;
+      font-size: var(--size-small);
+      font-weight: 600;
+    }
+
+    .menu-button svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .site-nav {
+      display: none;
+    }
+
+    /* The open menu lies over the page, under the header, instead of pushing the page down */
+    .menu-open .site-nav {
+      position: absolute;
+      top: calc(100% - 6px);
+      right: 20px;
+      left: 20px;
+      display: grid;
+      gap: 2px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-item);
+      background: var(--ink-raised);
+      box-shadow: var(--shadow);
+    }
+
+    .menu-open .site-nav a {
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
   }
 
   .hero {
     padding: 8px 20px 64px;
+  }
+
+  .layers-panel {
+    width: 190px;
   }
 }

@@ -1,8 +1,8 @@
 /**
  * MaskLight: the product page's script.
  *
- * Runs the before and after slider in the hero, and points the main download button at the
- * installer for this computer. Without JavaScript the page still works: the slider is a
+ * Runs the before and after slider in the hero and the Menu button on narrow screens, and points
+ * the main download button at the installer for this computer. Without JavaScript the page still works: the slider is a
  * plain range input and the button goes to the download section.
  */
 
@@ -11,6 +11,7 @@ import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/site.css";
 
+import { startMenu } from "./menu";
 import { platformOf, type Platform } from "./platform";
 
 const RELEASES =
@@ -67,5 +68,7 @@ function startDownload(): void {
 
 startCompare();
 startDownload();
+const header = document.querySelector<HTMLElement>(".site-header");
+if (header) startMenu(header, "(max-width: 560px)");
 for (const year of document.querySelectorAll("[data-year]"))
   year.textContent = String(new Date().getFullYear());

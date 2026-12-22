@@ -2,10 +2,12 @@
 <html lang="en">
   <!--
     MaskLight: the product page, with the downloads and the way into the web app.
-    Sections: Header, Hero (a before and after drawn by the engine), How it works, The editor,
-      One engine in three places, Details, Download, Footer.
-    src/site/main.ts runs the before and after slider and points the main button at the
-      download for this computer.
+    Sections: Header, Hero (a before and after drawn by the engine, set up like the editor's
+      canvas, with the face's region and the layers panel on it), How it works (a stack of three
+      rows, like the layers panel), The editor, One engine in three places, Details, Download,
+      Footer.
+    src/site/main.ts runs the before and after slider and the Menu button on narrow screens
+      (menu.ts), and points the main button at the download for this computer.
   -->
 
   <head>
@@ -65,8 +67,22 @@
           <img src="./brand/logo-dark.svg" width="166" height="42" alt="" />
         </picture>
       </a>
-      <nav class="site-nav" aria-label="Page">
+      <button
+        class="menu-button"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        data-menu
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        Menu
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Page">
         <a href="#how">How it works</a>
+        <a href="#editor">The editor</a>
+        <a href="#engine">Python</a>
         <a href="#download">Download</a>
         <a href="https://github.com/nitzanm23/masklight">Source code</a>
       </nav>
@@ -132,6 +148,26 @@
             <span class="compare-seam" aria-hidden="true"></span>
             <span class="compare-tag before" aria-hidden="true">Original</span>
             <span class="compare-tag after" aria-hidden="true">MaskLight</span>
+            <!-- The face's region, drawn where the editor draws it -->
+            <span class="region" aria-hidden="true"
+              ><span class="region-tag">Face 1</span></span
+            >
+          </div>
+          <!-- The layers panel as the editor shows it: the top row draws last -->
+          <div class="layers-panel glass" aria-hidden="true">
+            <p class="layers-title">Layers</p>
+            <p class="layer-row">
+              <span class="layer-swatch contrast"></span>Contrast
+              <span class="scope">Inside</span>
+            </p>
+            <p class="layer-row">
+              <span class="layer-swatch mono"></span>Black and white
+              <span class="scope">Outside</span>
+            </p>
+            <p class="layer-row">
+              <span class="layer-swatch blur"></span>Blur
+              <span class="scope">Outside</span>
+            </p>
           </div>
           <figcaption>
             One face found by OpenCV, three layers: blur and black and white
@@ -143,22 +179,22 @@
       <!-- ========== HOW IT WORKS ========== -->
       <section class="section" id="how" aria-labelledby="how-title">
         <h2 id="how-title">How it works</h2>
-        <ol class="steps">
-          <li class="step glass">
+        <ol class="steps glass">
+          <li class="step">
             <h3>Open a photo</h3>
             <p>
               Four Haar cascades in OpenCV look for faces, from people to cats
               and dogs. Each face becomes an oval region with a soft edge.
             </p>
           </li>
-          <li class="step glass">
+          <li class="step">
             <h3>Shape the regions</h3>
             <p>
               Move and resize them, switch between an ellipse and a rectangle,
               and set how far the soft edge reaches. Draw more by hand.
             </p>
           </li>
-          <li class="step glass">
+          <li class="step">
             <h3>Stack the layers</h3>
             <p>
               Each layer is one effect with one amount, working outside the
@@ -170,7 +206,7 @@
       </section>
 
       <!-- ========== THE EDITOR ========== -->
-      <section class="section" aria-labelledby="editor-title">
+      <section class="section" id="editor" aria-labelledby="editor-title">
         <h2 id="editor-title">The editor</h2>
         <p class="section-lead">
           The photo fills the window and the controls float on glass, tinted by
@@ -189,7 +225,7 @@
       </section>
 
       <!-- ========== ONE ENGINE ========== -->
-      <section class="section" aria-labelledby="engine-title">
+      <section class="section" id="engine" aria-labelledby="engine-title">
         <h2 id="engine-title">One Python engine in three places</h2>
         <p class="section-lead">
           The effects, masks, face search and project files are one Python
