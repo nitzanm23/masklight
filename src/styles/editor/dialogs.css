@@ -7,8 +7,8 @@
 .toast {
   position: absolute;
   bottom: calc(var(--gap) * 2 + 52px);
-  left: calc(var(--gap) * 2 + var(--rail));
-  right: calc(var(--gap) * 2 + var(--panel));
+  inset-inline-start: calc(var(--gap) * 2 + var(--rail));
+  inset-inline-end: calc(var(--gap) * 2 + var(--panel));
   width: max-content;
   max-width: min(
     560px,
@@ -186,7 +186,7 @@ dialog.menu {
 .menu-actions button {
   border-color: transparent;
   background: transparent;
-  text-align: left;
+  text-align: start;
 }
 
 .about {
@@ -225,4 +225,7 @@ kbd {
   font: inherit;
   font-size: var(--size-small);
   white-space: nowrap;
+  /* Keys such as "+, -" keep their order inside Hebrew text */
+  direction: ltr;
+  unicode-bidi: isolate;
 }

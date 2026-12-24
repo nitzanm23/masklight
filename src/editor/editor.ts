@@ -10,6 +10,7 @@
  * The controls themselves are built in ui/: the chrome, the welcome card, dialogs and toasts.
  */
 
+import { type Lang, fromEngine, rememberLanguage, t } from "../i18n";
 import { h } from "./dom";
 import type { Engine, ExportFormat, Opened } from "./engine/types";
 import { isProject } from "./files";
@@ -34,7 +35,13 @@ import {
   updateRegion,
 } from "./model";
 import { Panel, type PanelState } from "./panel";
-import { FORMATS, loadSettings, saveSettings, type Settings } from "./settings";
+import {
+  formatChoices,
+  type KeyValueStore,
+  loadSettings,
+  saveSettings,
+  type Settings,
+} from "./settings";
 import { Stage, type Tool } from "./stage";
 import { Chrome, type ChromeCommand } from "./ui/chrome";
 import { readAnswer, showDialog, type DialogOptions } from "./ui/dialog";
@@ -55,12 +62,16 @@ export interface EditorOptions {
   samples: Sample[];
   /** The product page, which the web app links back to */
   site: string;
-  /** Null where storage is blocked, such as in some private windows */
-  storage: Storage | null;
+  /** localStorage, or the desktop app's settings file. Null where storage is blocked */
+  storage: KeyValueStore | null;
   fetchBytes(url: string): Promise<Uint8Array>;
   reduceMotion: boolean;
   /** Whether shortcuts use the Command key */
   mac: boolean;
+  /** The language the editor runs in. More offers the other one */
+  lang: Lang;
+  /** Opens the editor again in a language, once it is stored */
+  reload(): void;
 }
 
 // A drawn region starts with a soft edge of this share of its half width
@@ -223,14 +234,14 @@ export class Editor {
       this.versions = await this.engine.ready;
     } catch (error) {
       this.app.dataset.state = "failed";
-      this.welcome.setNote(`Python could not start: ${message(error)}`);
+      this.welcome.setNote(t().editor.pythonFailed(message(error)));
       return;
     }
     this.app.dataset.state = "empty";
     this.welcome.setNote(null);
     this.refresh();
     const first = await this.engine.startup?.().catch((error: unknown) => {
-      this.toast.show(message(error), "error");
+      this.toast.show(fromEngine(t(), message(error)), "error");
       return null;
     });
     if (first) await this.open(first);
@@ -305,12 +316,13 @@ export class Editor {
   /** Asks before throwing away unsaved edits. True when it is fine to go on */
   private async confirmDiscard(): Promise<boolean> {
     if (!this.unsaved) return true;
+    const words = t().editor;
     const answer = await this.dialog({
-      title: "Discard your edits?",
-      text: `${this.photoName} has edits that are not saved in a project.`,
+      title: words.discardTitle,
+      text: words.discardText(this.photoName),
       actions: [
-        { value: "keep", label: "Keep editing" },
-        { value: "discard", label: "Discard edits", tone: "danger" },
+        { value: "keep", label: words.keep },
+        { value: "discard", label: words.discard, tone: "danger" },
       ],
     });
     return answer === "discard";
@@ -397,18 +409,15 @@ export class Editor {
         this.edit((current) => addRegions(current, faces));
         if (!this.options.reduceMotion)
           this.stage.revealRegions(faces.map((f) => f.id));
-        this.toast.show(
-          `Found ${faces.length === 1 ? "1 face" : `${faces.length} faces`}.`,
-        );
-      } else if (!automatic)
-        this.toast.show("No faces found. Draw a region on the photo instead.");
+        this.toast.show(t().editor.found(faces.length));
+      } else if (!automatic) this.toast.show(t().editor.noFaces);
       if (automatic) {
         // The search was part of opening, so it is not a step to undo
         this.history.reset(this.doc);
         this.savedDoc = this.doc;
       }
     } catch (error) {
-      this.toast.show(message(error), "error");
+      this.toast.show(fromEngine(t(), message(error)), "error");
     } finally {
       this.findingFaces = false;
       this.refresh();
@@ -462,7 +471,7 @@ export class Editor {
         this.previewUrl = swapUrl(this.previewUrl, blob);
         this.stage.showPreview(this.previewUrl);
       } catch (error) {
-        this.toast.show(message(error), "error");
+        this.toast.show(fromEngine(t(), message(error)), "error");
       }
     }
     window.clearTimeout(slow);
@@ -480,7 +489,9 @@ export class Editor {
       if (!saved) return;
       this.savedDoc = doc;
       this.toast.show(
-        saved.path ? `Saved ${saved.name}.` : `Downloaded ${saved.name}.`,
+        saved.path
+          ? t().editor.saved(saved.name)
+          : t().editor.downloaded(saved.name),
       );
       this.refresh();
     });
@@ -489,15 +500,16 @@ export class Editor {
   private async exportPhoto(): Promise<void> {
     const doc = this.doc;
     if (!doc) return;
+    const words = t().editor;
     const { action, choice } = readAnswer(
       await this.dialog({
-        title: "Export the photo",
-        text: "The full-size photo, with every visible layer.",
-        choices: FORMATS,
+        title: words.exportTitle,
+        text: words.exportText,
+        choices: formatChoices(),
         chosen: this.settings.format,
         actions: [
-          { value: "cancel", label: "Cancel" },
-          { value: "export", label: "Export", tone: "primary" },
+          { value: "cancel", label: words.cancel },
+          { value: "export", label: words.exportAction, tone: "primary" },
         ],
       }),
     );
@@ -506,11 +518,13 @@ export class Editor {
     this.settings.format = format;
     saveSettings(this.options.storage, this.settings);
     await this.guard(async () => {
-      this.toast.show("Exporting the full-size photo.");
+      this.toast.show(words.exporting);
       const saved = await this.engine.exportImage(doc, format);
       if (saved)
         this.toast.show(
-          saved.path ? `Exported ${saved.name}.` : `Downloaded ${saved.name}.`,
+          saved.path
+            ? words.exported(saved.name)
+            : words.downloaded(saved.name),
         );
     });
   }
@@ -520,31 +534,28 @@ export class Editor {
     const run = this.engine.runBatch?.bind(this.engine);
     if (!doc || !run) return;
     const hasRegions = doc.regions.length > 0;
+    const words = t().editor;
     const { action, choice } = readAnswer(
       await this.dialog({
-        title: "Edit a folder of photos",
-        text:
-          "These layers go on every photo in a folder. You choose the folder with the photos, " +
-          "then the folder for the results. The originals are not changed.",
+        title: words.batchTitle,
+        text: words.batchText,
         choices: [
           {
             value: "faces",
-            label: "Find the faces in each photo",
-            note: "For portraits, groups and pets",
+            label: words.batchFaces,
+            note: words.batchFacesNote,
           },
           {
             value: "keep",
-            label: "Keep these regions",
-            note: hasRegions
-              ? "Scaled to each photo's size"
-              : "This photo has no regions",
+            label: words.batchKeep,
+            note: hasRegions ? words.batchKeepNote : words.batchNoRegions,
             disabled: !hasRegions,
           },
         ],
         chosen: "faces",
         actions: [
-          { value: "cancel", label: "Cancel" },
-          { value: "run", label: "Choose folders", tone: "primary" },
+          { value: "cancel", label: words.cancel },
+          { value: "run", label: words.chooseFolders, tone: "primary" },
         ],
       }),
     );
@@ -556,19 +567,15 @@ export class Editor {
         choice !== "keep",
         (step) =>
           this.toast.show(
-            `Editing ${step.done} of ${step.total}: ${step.name}`,
+            words.batchStep(step.done, step.total, step.name),
             "info",
             0,
           ),
       );
       if (!result) return;
       const skipped = result.skipped.map((s) => s.name);
-      const saved = `Saved ${result.saved} ${result.saved === 1 ? "photo" : "photos"}`;
       this.toast.show(
-        `${saved} to ${result.folder}.` +
-          (skipped.length
-            ? ` Skipped ${skipped.length}: ${skipped.join(", ")}.`
-            : ""),
+        words.batchDone(result.saved, result.folder, skipped),
         skipped.length ? "error" : "info",
         9000,
       );
@@ -621,7 +628,8 @@ export class Editor {
   }
 
   /** Something slow is loading. Shown on the welcome card, or as a message while editing */
-  private status(text: string | null): void {
+  private status(english: string | null): void {
+    const text = english && fromEngine(t(), english);
     if (!this.doc) this.welcome.setNote(text ? `${text}.` : null);
     else if (text) this.toast.show(`${text}.`, "info", 0);
     else this.toast.hide();
@@ -632,46 +640,60 @@ export class Editor {
     const editing = this.doc !== null;
     // On narrow screens the top bar has no room for Redo, so it waits here, for touch too
     const narrow = matchMedia(NARROW).matches;
+    const words = t().editor;
     const answer = await this.dialog({
-      title: "More",
+      title: words.more,
       menu: true,
       actions: [
         ...(narrow && editing && this.history.canRedo
-          ? [{ value: "redo", label: "Redo" }]
+          ? [{ value: "redo", label: t().chrome.redo }]
           : []),
         ...(desktop && editing
           ? [
-              { value: "save-as", label: "Save as a new project" },
-              { value: "batch", label: "Edit a folder of photos" },
+              { value: "save-as", label: words.saveAs },
+              { value: "batch", label: words.batch },
             ]
           : []),
-        ...(desktop
-          ? []
-          : [{ value: "desktop", label: "Get the desktop app" }]),
-        { value: "shortcuts", label: "Keyboard shortcuts" },
-        { value: "about", label: "About MaskLight" },
+        ...(desktop ? [] : [{ value: "desktop", label: words.getDesktop }]),
+        { value: "shortcuts", label: words.shortcuts },
+        { value: "about", label: words.about },
+        {
+          value: "language",
+          label: t().otherLanguage,
+          lang: other(this.options.lang),
+        },
       ],
     });
     if (answer === "redo") this.redo();
+    else if (answer === "language") await this.switchLanguage();
     else if (answer === "save-as") await this.save(true);
     else if (answer === "batch") await this.batch();
     else if (answer === "desktop")
       window.location.href = `${this.options.site}#download`;
     else if (answer === "shortcuts")
       await this.dialog({
-        title: "Keyboard shortcuts",
+        title: words.shortcuts,
         body: shortcutsBody(this.options.mac),
-        actions: [{ value: "close", label: "Close", tone: "primary" }],
+        actions: [{ value: "close", label: words.close, tone: "primary" }],
       });
     else if (answer === "about")
       await this.dialog({
-        title: "About MaskLight",
-        text: desktop
-          ? "The desktop app runs Python on this computer, in a pywebview window."
-          : "This web app runs the same Python as the desktop app, in your browser through Pyodide.",
+        title: words.about,
+        text: desktop ? words.aboutDesktop : words.aboutBrowser,
         body: aboutBody(this.versions),
-        actions: [{ value: "close", label: "Close", tone: "primary" }],
+        actions: [{ value: "close", label: words.close, tone: "primary" }],
       });
+  }
+
+  /**
+   * Opens the editor again in the other language. The controls are built in one language, so
+   * the page reloads, after asking about unsaved edits, which a reload would lose
+   */
+  private async switchLanguage(): Promise<void> {
+    if (!(await this.confirmDiscard())) return;
+    this.savedDoc = this.doc;
+    rememberLanguage(this.options.storage, other(this.options.lang));
+    this.options.reload();
   }
 
   private dialog(options: DialogOptions): Promise<string | null> {
@@ -683,7 +705,7 @@ export class Editor {
     try {
       await work();
     } catch (error) {
-      this.toast.show(message(error), "error", 7000);
+      this.toast.show(fromEngine(t(), message(error)), "error", 7000);
     }
   }
 
@@ -721,6 +743,9 @@ export class Editor {
     });
   }
 }
+
+/** The language the editor does not run in */
+const other = (lang: Lang): Lang => (lang === "he" ? "en" : "he");
 
 /** The text of an error of any kind */
 const message = (error: unknown) =>

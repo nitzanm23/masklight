@@ -4,9 +4,14 @@
  * The same page runs in both. In the desktop app pywebview adds window.pywebview, and the
  * editor talks to the app's Python. On the website it starts Python in a Web Worker instead.
  * The desktop build sets __DESKTOP__, so it leaves Pyodide out of its bundle entirely.
+ *
+ * Before the editor builds itself, it picks its language (i18n/index.ts) and sets the page's
+ * direction. Heebo carries the Hebrew letters, after Geist in the font stack, and its files load
+ * only when Hebrew is shown.
  */
 
 import "@fontsource-variable/geist";
+import "@fontsource-variable/heebo";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/editor/layout.css";
@@ -16,43 +21,65 @@ import "../styles/editor/dialogs.css";
 // Last, so the narrow layout overrides the wide one
 import "../styles/editor/narrow.css";
 
+import {
+  applyLanguage,
+  browserStorage,
+  editorLanguage,
+  rememberLanguage,
+} from "../i18n";
 import samples from "../samples.json";
 import { Editor } from "./editor";
+import type { DesktopApi } from "./engine/desktop";
 import type { Engine } from "./engine/types";
+import type { KeyValueStore } from "./settings";
 
 // __DESKTOP__ is a constant in each build, so the bundler drops the branch the build never
 // takes, and with it that engine's code
-async function createEngine(): Promise<Engine> {
+async function start(): Promise<{
+  engine: Engine;
+  storage: KeyValueStore | null;
+  api?: DesktopApi;
+}> {
   if (__DESKTOP__) {
-    const { DesktopEngine, waitForDesktop } = await import("./engine/desktop");
-    return new DesktopEngine(await waitForDesktop());
+    const { DesktopEngine, DesktopStorage, waitForDesktop } =
+      await import("./engine/desktop");
+    const api = await waitForDesktop();
+    return {
+      engine: new DesktopEngine(api),
+      storage: await DesktopStorage.load(api),
+      api,
+    };
   } else {
     const { startBrowserEngine } = await import("./engine/browser");
-    return startBrowserEngine();
+    return { engine: startBrowserEngine(), storage: browserStorage() };
   }
 }
 
-/** localStorage, or null where the browser blocks it */
-function storage(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
+const { engine, storage, api } = await start();
+const lang = editorLanguage(location.search, storage, navigator.languages);
+applyLanguage(document, lang);
+// A ?lang= link picks the language like the switch does, and leaves the address clean
+if (new URLSearchParams(location.search).has("lang")) {
+  rememberLanguage(storage, lang);
+  history.replaceState(null, "", location.pathname + location.hash);
 }
+void api?.set_language(lang);
 
 const root = document.getElementById("root") as HTMLElement;
 root.replaceChildren();
 
+const base = import.meta.env.BASE_URL;
 new Editor({
-  engine: await createEngine(),
+  engine,
   root,
-  base: import.meta.env.BASE_URL,
+  base,
   samples,
-  site: import.meta.env.BASE_URL,
-  storage: storage(),
+  site: lang === "he" ? `${base}he/` : base,
+  storage,
   fetchBytes: async (url) =>
     new Uint8Array(await (await fetch(url)).arrayBuffer()),
   reduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   mac: /Mac|iPhone|iPad/.test(navigator.userAgent),
+  lang,
+  reload: () => location.reload(),
 });

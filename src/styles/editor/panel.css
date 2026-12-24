@@ -8,7 +8,7 @@
 .panel {
   position: absolute;
   top: calc(var(--gap) * 2 + var(--bar));
-  right: var(--gap);
+  inset-inline-end: var(--gap);
   bottom: var(--gap);
   width: var(--panel);
   display: flex;
@@ -67,7 +67,8 @@
   align-items: center;
   gap: 6px;
   height: 32px;
-  padding: 0 12px 0 9px;
+  padding-block: 0;
+  padding-inline: 9px 12px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: rgb(255 255 255 / 0.05);
@@ -109,7 +110,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding-right: 4px;
+  padding-inline-end: 4px;
 }
 
 .row {
@@ -123,7 +124,7 @@
   border: 0;
   border-radius: var(--radius-item);
   background: transparent;
-  text-align: left;
+  text-align: start;
 }
 
 .row:hover {
@@ -252,6 +253,23 @@ input[type="range"]::-moz-range-track {
   border-radius: 999px;
   background: linear-gradient(
     90deg,
+    var(--light) var(--fill),
+    rgb(255 255 255 / 0.16) var(--fill)
+  );
+}
+
+/* A right to left slider starts on the right, so its light does too */
+:dir(rtl) input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    -90deg,
+    var(--light) var(--fill),
+    rgb(255 255 255 / 0.16) var(--fill)
+  );
+}
+
+:dir(rtl) input[type="range"]::-moz-range-track {
+  background: linear-gradient(
+    -90deg,
     var(--light) var(--fill),
     rgb(255 255 255 / 0.16) var(--fill)
   );

@@ -7,6 +7,7 @@
  * which buttons work right now, which tool is on, the zoom, and the photo's name.
  */
 
+import { t } from "../../i18n";
 import { h, icon, type IconName } from "../dom";
 import type { Command } from "../keys";
 import type { Tool } from "../stage";
@@ -23,22 +24,12 @@ export interface ChromeOptions {
   run(command: ChromeCommand): void;
 }
 
-const TOOLS: { tool: Tool; label: string; iconName: IconName; key: string }[] =
-  [
-    { tool: "select", label: "Select and move", iconName: "select", key: "V" },
-    {
-      tool: "rectangle",
-      label: "Draw a rectangle",
-      iconName: "rectangle",
-      key: "R",
-    },
-    {
-      tool: "ellipse",
-      label: "Draw an ellipse",
-      iconName: "ellipse",
-      key: "E",
-    },
-  ];
+/** The tools, each named by its tool in t().chrome */
+const TOOLS: { tool: Tool; iconName: IconName; key: string }[] = [
+  { tool: "select", iconName: "select", key: "V" },
+  { tool: "rectangle", iconName: "rectangle", key: "R" },
+  { tool: "ellipse", iconName: "ellipse", key: "E" },
+];
 
 export class Chrome {
   readonly topBar: HTMLElement;
@@ -51,8 +42,8 @@ export class Chrome {
   private fitted = true;
 
   constructor(private options: ChromeOptions) {
-    this.title = h("p", { class: "doc-title" }, "No photo open");
-    this.zoomLabel = h("span", { class: "zoom-value" }, "Fit");
+    this.title = h("p", { class: "doc-title" }, t().chrome.noPhoto);
+    this.zoomLabel = h("span", { class: "zoom-value" }, t().chrome.fit);
     this.topBar = this.buildTopBar();
     this.tools = this.buildTools();
     this.viewBar = this.buildViewBar();
@@ -89,12 +80,14 @@ export class Chrome {
    * (100%), and once zoomed it offers to fit the photo again, so it always does something.
    */
   setZoom(scale: number, fitted: boolean): void {
-    const percent = `${Math.round(scale * 100)}%`;
-    this.zoomLabel.textContent = fitted ? `Fit ${percent}` : percent;
+    const percent = Math.round(scale * 100);
+    this.zoomLabel.textContent = fitted
+      ? t().chrome.fitZoom(percent)
+      : `${percent}%`;
     this.fitted = fitted;
     const button = this.buttons.get("fit");
     if (!button) return;
-    const label = fitted ? "Actual size (100%)" : "Fit the photo to the window";
+    const label = fitted ? t().chrome.actualSize : t().chrome.fitWindow;
     button.setAttribute("aria-label", label);
     button.title = label;
     button.setAttribute("aria-keyshortcuts", fitted ? "1" : "0");
@@ -173,7 +166,7 @@ export class Chrome {
       kind === "browser"
         ? h(
             "a",
-            { class: "brand", href: site, "aria-label": "MaskLight home" },
+            { class: "brand", href: site, "aria-label": t().chrome.homeLabel },
             logo,
           )
         : h(
@@ -188,40 +181,42 @@ export class Chrome {
             {
               class: "bar-button labelled home",
               href: site,
-              "aria-label": "Home",
+              "aria-label": t().chrome.home,
             },
             icon("home"),
-            h("span", {}, "Home"),
+            h("span", {}, t().chrome.home),
           )
         : null;
     return h(
       "header",
       { class: "topbar glass" },
       brand,
-      h("h1", { class: "visually-hidden" }, "MaskLight editor"),
+      h("h1", { class: "visually-hidden" }, t().chrome.editor),
       this.title,
       h(
         "div",
         { class: "bar-actions" },
         home,
         home ? h("span", { class: "divider", "aria-hidden": "true" }) : null,
-        this.iconButton("undo", "Undo", "undo", {
+        this.iconButton("undo", t().chrome.undo, "undo", {
           "aria-keyshortcuts": this.keys("Meta+Z", "Control+Z"),
         }),
-        this.iconButton("redo", "Redo", "redo", {
+        this.iconButton("redo", t().chrome.redo, "redo", {
           "aria-keyshortcuts": this.keys("Meta+Shift+Z", "Control+Y"),
         }),
         h("span", { class: "divider", "aria-hidden": "true" }),
-        this.labelled("open", "Open", "open", {
+        this.labelled("open", t().chrome.open, "open", {
           "aria-keyshortcuts": this.keys("Meta+O", "Control+O"),
         }),
-        this.labelled("save", "Save", "save", {
+        this.labelled("save", t().chrome.save, "save", {
           "aria-keyshortcuts": this.keys("Meta+S", "Control+S"),
         }),
-        this.labelled("export", "Export", "export", {
+        this.labelled("export", t().chrome.export, "export", {
           "aria-keyshortcuts": this.keys("Meta+E", "Control+E"),
         }),
-        this.iconButton("more", "More", "more", { "aria-haspopup": "dialog" }),
+        this.iconButton("more", t().chrome.more, "more", {
+          "aria-haspopup": "dialog",
+        }),
       ),
     );
   }
@@ -229,8 +224,9 @@ export class Chrome {
   private buildTools(): HTMLElement {
     return h(
       "nav",
-      { class: "tools glass", "aria-label": "Tools" },
-      ...TOOLS.map(({ tool, label, iconName, key }) => {
+      { class: "tools glass", "aria-label": t().chrome.tools },
+      ...TOOLS.map(({ tool, iconName, key }) => {
+        const label = t().chrome[tool];
         const button = h(
           "button",
           {
@@ -256,8 +252,8 @@ export class Chrome {
       {
         type: "button",
         class: "bar-button fit",
-        "aria-label": "Actual size (100%)",
-        title: "Actual size (100%)",
+        "aria-label": t().chrome.actualSize,
+        title: t().chrome.actualSize,
         "aria-keyshortcuts": "1",
         onclick: () => this.options.run(this.fitted ? "actual-size" : "fit"),
       },
@@ -266,17 +262,21 @@ export class Chrome {
     this.buttons.set("fit", fit);
     return h(
       "div",
-      { class: "zoombar glass", role: "toolbar", "aria-label": "View" },
-      this.iconButton("zoom-out", "Zoom out", "minus", {
+      {
+        class: "zoombar glass",
+        role: "toolbar",
+        "aria-label": t().chrome.view,
+      },
+      this.iconButton("zoom-out", t().chrome.zoomOut, "minus", {
         "aria-keyshortcuts": "-",
       }),
       this.zoomLabel,
-      this.iconButton("zoom-in", "Zoom in", "plus", {
+      this.iconButton("zoom-in", t().chrome.zoomIn, "plus", {
         "aria-keyshortcuts": "+",
       }),
       fit,
       h("span", { class: "divider", "aria-hidden": "true" }),
-      this.labelled("compare", "Compare", "compare", {
+      this.labelled("compare", t().chrome.compare, "compare", {
         "aria-pressed": "false",
         "aria-keyshortcuts": "C",
       }),

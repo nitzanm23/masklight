@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/heebo": "^5.3.1",
     "pyodide": "314.0.8"
   },
   "devDependencies": {

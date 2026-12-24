@@ -2,24 +2,26 @@
  * MaskLight: the contents of the About and Keyboard shortcuts dialogs.
  */
 
+import { t } from "../../i18n";
 import { h } from "../dom";
 import { credit } from "./credit";
 
 /** The shortcuts as they show on this computer: ⌘ on a Mac, Ctrl elsewhere */
 export function shortcutRows(mac: boolean): [string, string][] {
   const command = mac ? "⌘" : "Ctrl";
+  const { arrows, keys } = t().shortcuts;
   return [
-    ["V, R, E", "Select, rectangle, ellipse"],
-    ["F", "Find faces"],
-    ["C", "Compare before and after"],
-    ["Arrow keys", "Move the selected region, Shift for 10 pixels"],
-    ["Delete", "Remove the selected region"],
-    ["Escape", "Clear the selection"],
-    ["+, -", "Zoom in, zoom out"],
-    ["0, 1", "Fit the photo, actual size"],
-    [`${command} Z`, "Undo"],
-    [mac ? "⌘ Shift Z" : "Ctrl Y", "Redo"],
-    [`${command} O, S, E`, "Open, save, export"],
+    ["V, R, E", keys.tools],
+    ["F", keys.faces],
+    ["C", keys.compare],
+    [arrows, keys.move],
+    ["Delete", keys.remove],
+    ["Escape", keys.clear],
+    ["+, -", keys.zoom],
+    ["0, 1", keys.fit],
+    [`${command} Z`, keys.undo],
+    [mac ? "⌘ Shift Z" : "Ctrl Y", keys.redo],
+    [`${command} O, S, E`, keys.files],
   ];
 }
 
@@ -42,7 +44,7 @@ export function aboutBody(versions: Record<string, string>): HTMLElement {
     ["Python", versions.python ?? ""],
     ["NumPy", versions.numpy ?? ""],
     ["Pillow", versions.pillow ?? ""],
-    ["OpenCV", versions.opencv ?? "Loads with the first face search"],
+    ["OpenCV", versions.opencv ?? t().about.opencvLater],
   ];
   return h(
     "div",
@@ -65,7 +67,7 @@ export function aboutBody(versions: Record<string, string>): HTMLElement {
           target: "_blank",
           rel: "noopener noreferrer",
         },
-        "Source code on GitHub",
+        t().about.source,
       ),
     ),
     credit("about-credit"),

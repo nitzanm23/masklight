@@ -12,7 +12,7 @@ from PIL import Image
 
 import masklight
 from masklight.desktop.api import DesktopApi, from_text, to_text
-from masklight.desktop.app import ICON, brand_macos
+from masklight.desktop.app import ICON, brand_macos, data_dir
 from masklight.desktop.selftest import run
 
 from helpers import SAMPLES, document
@@ -24,15 +24,18 @@ class FakeDialogs:
     def __init__(self, *answers: Path | None) -> None:
         self.answers = list(answers)
         self.asked: list[str] = []
+        self.types: list[tuple[str, ...]] = []
 
     def _next(self, kind: str) -> Path | None:
         self.asked.append(kind)
         return self.answers.pop(0)
 
     def open_file(self, file_types: tuple[str, ...]) -> Path | None:
+        self.types.append(file_types)
         return self._next("open")
 
     def save_file(self, name: str, file_types: tuple[str, ...]) -> Path | None:
+        self.types.append(file_types)
         self.asked.append(f"suggested {name}")
         return self._next("save")
 
@@ -151,3 +154,52 @@ def test_macos_branding_leaves_other_systems_alone(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     assert brand_macos() is False
+
+
+def test_the_dialogs_name_their_file_types_in_the_editors_language() -> None:
+    dialogs = FakeDialogs(None, None, None)
+    api = DesktopApi(dialogs)
+    api.choose_photo()
+    api.set_language("he")
+    api.choose_photo()
+    api.set_language("xx")  # unknown, so the dialogs stay in Hebrew
+    api.save_project(document(10, 10))
+    assert dialogs.types[0] == (
+        "Photos (*.jpg;*.jpeg;*.png;*.webp)",
+        "MaskLight projects (*.masklight)",
+    )
+    assert dialogs.types[1][0].startswith("תמונות")
+    assert dialogs.types[2] == ("פרויקטים של MaskLight (*.masklight)",)
+
+
+def test_settings_last_between_launches(tmp_path: Path) -> None:
+    file = tmp_path / "MaskLight" / "settings.json"
+    api = DesktopApi(FakeDialogs(), settings_file=file)
+    assert api.settings() == {}
+    api.save_setting("masklight:lang:v1", "he")
+    api.save_setting("masklight:settings:v1", '{"format":"webp"}')
+    api.save_setting("too-long", "x" * 1000)
+    again = DesktopApi(FakeDialogs(), settings_file=file)
+    assert again.settings() == {
+        "masklight:lang:v1": "he",
+        "masklight:settings:v1": '{"format":"webp"}',
+    }
+
+
+def test_damaged_settings_start_empty(tmp_path: Path) -> None:
+    file = tmp_path / "settings.json"
+    file.write_text("[not settings")
+    assert DesktopApi(FakeDialogs(), settings_file=file).settings() == {}
+    file.write_text('["a list"]')
+    assert DesktopApi(FakeDialogs(), settings_file=file).settings() == {}
+
+
+def test_settings_live_where_each_system_keeps_them(monkeypatch: pytest.MonkeyPatch) -> None:
+    home = Path("/home/nm")
+    monkeypatch.delenv("APPDATA", raising=False)
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    assert data_dir("darwin", home) == home / "Library/Application Support/MaskLight"
+    assert data_dir("win32", home) == home / "AppData/Roaming/MaskLight"
+    assert data_dir("linux", home) == home / ".config/masklight"
+    monkeypatch.setenv("APPDATA", "/appdata")
+    assert data_dir("win32", home) == Path("/appdata/MaskLight")

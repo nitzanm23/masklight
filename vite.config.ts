@@ -9,11 +9,16 @@
  * into the Python package (python/src/masklight/desktop/ui/), where pywebview serves it. It
  * sets __DESKTOP__, which leaves Pyodide out, and copies only the sample photos from public/.
  * "npm run dev:desktop" serves that same editor with hot reload, for masklight-desktop --ui.
+ *
+ * The website also gets a Hebrew product page at /he/, made from index.html by
+ * scripts/hebrew-page.ts. The editor needs no second page: it picks its language as it starts.
  */
 
 import { cpSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vitest/config";
+import { hebrewPage } from "./scripts/hebrew-page.ts";
+import { PAGE_HE } from "./src/i18n/page-he.ts";
 
 const DESKTOP_UI = resolve("python/src/masklight/desktop/ui");
 
@@ -47,7 +52,7 @@ export default defineConfig(({ mode, command }) => {
         : resolve("public")
       : "public",
     define: { __DESKTOP__: JSON.stringify(desktop) },
-    plugins: desktop ? [websiteOnly(), desktopAssets()] : [],
+    plugins: desktop ? [websiteOnly(), desktopAssets()] : [hebrewPage(PAGE_HE)],
     optimizeDeps: { exclude: ["pyodide"] },
     worker: { format: "es" },
     build: {

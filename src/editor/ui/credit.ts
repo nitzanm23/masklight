@@ -6,6 +6,7 @@
  * The web app shows them on its welcome card, and both apps show them in About.
  */
 
+import { t } from "../../i18n";
 import { h } from "../dom";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -31,11 +32,11 @@ export function credit(
   return h(
     "footer",
     { class: className },
-    h("p", {}, "Desktop and web app · Portfolio demonstration"),
+    h("p", {}, t().credit.kind),
     h(
       "p",
       {},
-      `© ${year} MaskLight. Built by `,
+      t().credit.built(year),
       h(
         "a",
         {

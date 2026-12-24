@@ -9,6 +9,7 @@
  * reshape, draw) and the editor makes the change, so undo and redo see every edit.
  */
 
+import { t } from "../i18n";
 import { s } from "./dom";
 import {
   type Box,
@@ -103,7 +104,7 @@ export class Stage {
     this.seam.className = "seam";
     this.seam.tabIndex = 0;
     this.seam.setAttribute("role", "slider");
-    this.seam.setAttribute("aria-label", "Before and after");
+    this.seam.setAttribute("aria-label", t().stage.compare);
     this.seam.setAttribute("aria-valuemin", "0");
     this.seam.setAttribute("aria-valuemax", "100");
     this.seam.addEventListener("keydown", (event) => this.seamKey(event));
@@ -460,10 +461,7 @@ export class Stage {
     this.before.style.clipPath = `inset(0 ${100 - percent}% 0 0)`;
     this.seam.style.left = `${percent}%`;
     this.seam.setAttribute("aria-valuenow", String(percent));
-    this.seam.setAttribute(
-      "aria-valuetext",
-      `Original on the left ${percent}% of the photo`,
-    );
+    this.seam.setAttribute("aria-valuetext", t().stage.split(percent));
   }
 
   private startSeam(event: PointerEvent): void {

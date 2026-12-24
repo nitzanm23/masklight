@@ -31,7 +31,9 @@
   --danger: #ff8f80;
 
   /* Type: one family, set in steps of the classic scale */
-  --font: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Hebrew letters come from Heebo, which follows Geist and loads only where Hebrew shows */
+  --font:
+    "Geist Variable", "Heebo Variable", ui-sans-serif, system-ui, sans-serif;
   --size-small: 0.8125rem;
   --size-body: 0.875rem;
   --size-lead: 1rem;

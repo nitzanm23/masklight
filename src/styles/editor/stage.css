@@ -35,8 +35,8 @@
 .scroller {
   position: absolute;
   top: calc(var(--gap) * 2 + var(--bar));
-  left: calc(var(--gap) * 2 + var(--rail));
-  right: calc(var(--gap) * 2 + var(--panel));
+  inset-inline-start: calc(var(--gap) * 2 + var(--rail));
+  inset-inline-end: calc(var(--gap) * 2 + var(--panel));
   bottom: calc(var(--gap) * 2 + 48px);
   display: grid;
   overflow: auto;
@@ -44,7 +44,9 @@
   scrollbar-color: rgb(255 255 255 / 0.25) transparent;
 }
 
+/* The photo has no reading direction: regions and the seam count from its left edge */
 .frame {
+  direction: ltr;
   position: relative;
   margin: auto;
   border-radius: 4px;
@@ -81,8 +83,8 @@
   content: "";
   position: absolute;
   top: -1px;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   height: 2px;
   z-index: 2;
   background: linear-gradient(90deg, transparent, var(--light), transparent) 0
@@ -198,7 +200,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  margin-left: -1px;
+  margin-inline-start: -1px;
   display: none;
   background: var(--light-soft);
   box-shadow:
@@ -217,7 +219,7 @@
   content: "";
   position: absolute;
   top: 50%;
-  left: 50%;
+  inset-inline-start: 50%;
   width: 40px;
   height: 40px;
   border: 1px solid var(--rim);

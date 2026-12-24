@@ -6,6 +6,7 @@
  * updates its own number, so rebuilding does not take the slider out from under the pointer.
  */
 
+import { t } from "../i18n";
 import { h, icon } from "./dom";
 import {
   AREAS,
@@ -19,8 +20,8 @@ import {
   type Region,
   type Shape,
   amountText,
-  describeLayer,
   featherPercent,
+  layerMeta,
   layerUses,
   regionLabel,
 } from "./model";
@@ -54,8 +55,6 @@ export interface PanelEvents {
 export type PanelTab = "regions" | "layers" | "effects";
 
 const size = (r: Region) => `${Math.round(r.width)} × ${Math.round(r.height)}`;
-const shapeName = (shape: Shape) =>
-  shape === "ellipse" ? "Ellipse" : "Rectangle";
 
 export class Panel {
   readonly element: HTMLElement;
@@ -67,12 +66,12 @@ export class Panel {
     this.tabs = h("div", {
       class: "sheet-tabs",
       role: "tablist",
-      "aria-label": "Panel",
+      "aria-label": t().panel.tabs,
     });
     this.body = h("div", { class: "panel-body" });
     this.element = h("aside", {
       class: "panel glass",
-      "aria-label": "Regions and layers",
+      "aria-label": t().panel.label,
     });
     this.element.append(this.tabs, this.body);
   }
@@ -103,10 +102,13 @@ export class Panel {
   }
 
   private renderTabs(state: PanelState): void {
+    const words = t().panel;
+    const count = (name: string, items?: unknown[]) =>
+      items ? words.count(name, items.length) : name;
     const counts: Record<PanelTab, string> = {
-      regions: `Regions${state.doc ? ` ${state.doc.regions.length}` : ""}`,
-      layers: `Layers${state.doc ? ` ${state.doc.layers.length}` : ""}`,
-      effects: "Effects",
+      regions: count(words.regions, state.doc?.regions),
+      layers: count(words.layers, state.doc?.layers),
+      effects: words.effects,
     };
     this.tabs.replaceChildren(
       ...(Object.keys(counts) as PanelTab[]).map((tab) =>
@@ -133,7 +135,7 @@ export class Panel {
     const header = h(
       "div",
       { class: "block-head" },
-      h("h2", { id: "regions-title" }, "Regions"),
+      h("h2", { id: "regions-title" }, t().panel.regions),
       h(
         "button",
         {
@@ -145,7 +147,7 @@ export class Panel {
           onclick: () => this.events.findFaces(),
         },
         icon("face"),
-        state.findingFaces ? "Finding faces" : "Find faces",
+        state.findingFaces ? t().panel.findingFaces : t().panel.findFaces,
       ),
     );
     const block = h(
@@ -159,13 +161,7 @@ export class Panel {
     );
     if (!doc) return block;
     if (doc.regions.length === 0) {
-      block.append(
-        h(
-          "p",
-          { class: "hint" },
-          "No regions yet. Find the faces, or draw a rectangle or an ellipse on the photo.",
-        ),
-      );
+      block.append(h("p", { class: "hint" }, t().panel.noRegions));
       return block;
     }
     const list = h("ul", { class: "items" });
@@ -205,16 +201,16 @@ export class Panel {
         "div",
         { class: "controls" },
         this.segmented(
-          `Shape of ${label}`,
+          t().panel.shapeOf(label),
           (["ellipse", "rectangle"] as Shape[]).map((shape) => ({
-            label: shapeName(shape),
+            label: t().shapes[shape],
             key: `shape:${region.id}:${shape}`,
             pressed: region.shape === shape,
             pick: () => this.events.regionShape(region.id, shape),
           })),
         ),
         this.slider({
-          label: "Soft edge",
+          label: t().panel.softEdge,
           key: `feather:${region.id}`,
           low: 0,
           high: 100,
@@ -236,7 +232,7 @@ export class Panel {
               onclick: () => this.events.removeRegion(region.id),
             },
             icon("remove"),
-            "Remove region",
+            t().panel.removeRegion,
           ),
         ),
       ),
@@ -258,7 +254,7 @@ export class Panel {
       h(
         "div",
         { class: "block-head" },
-        h("h2", { id: "layers-title" }, "Layers"),
+        h("h2", { id: "layers-title" }, t().panel.layers),
       ),
     );
     if (!doc) return block;
@@ -268,19 +264,13 @@ export class Panel {
           "p",
           { class: "hint" },
           doc.regions.length > 0
-            ? "Add an effect to start. It works outside the regions, and you can switch it to inside."
-            : "Add an effect to start. Without regions it works on the whole photo.",
+            ? t().panel.noLayersWithRegions
+            : t().panel.noLayers,
         ),
       );
       return block;
     }
-    block.append(
-      h(
-        "p",
-        { class: "hint small" },
-        "The top layer is drawn last, over the ones below it.",
-      ),
-    );
+    block.append(h("p", { class: "hint small" }, t().panel.order));
     const list = h("ol", { class: "items" });
     // The document draws layers from the first to the last, so the last is shown on top
     const order = [...doc.layers].reverse();
@@ -304,6 +294,7 @@ export class Panel {
   ): HTMLElement {
     const open = state.layer === layer.id;
     const setting = SETTINGS[layer.effect];
+    const name = t().effects[layer.effect];
     const thumb = state.thumbnails[layer.effect];
     const item = h("li", {
       class: `item layer${open ? " open" : ""}${layer.visible ? "" : " off"}`,
@@ -327,12 +318,8 @@ export class Panel {
           h(
             "span",
             { class: "name" },
-            setting.label,
-            h(
-              "span",
-              { class: "meta" },
-              describeLayer(doc, layer).slice(setting.label.length + 1),
-            ),
+            name,
+            h("span", { class: "meta" }, layerMeta(doc, layer)),
           ),
         ),
         h(
@@ -341,8 +328,10 @@ export class Panel {
             type: "button",
             class: "icon-button",
             "aria-pressed": String(!layer.visible),
-            "aria-label": `${layer.visible ? "Hide" : "Show"} ${setting.label}`,
-            title: layer.visible ? "Hide" : "Show",
+            "aria-label": layer.visible
+              ? t().panel.hideLayer(name)
+              : t().panel.showLayer(name),
+            title: layer.visible ? t().panel.hide : t().panel.show,
             "data-key": `visible:${layer.id}`,
             onclick: () => this.events.layerVisible(layer.id, !layer.visible),
           },
@@ -361,7 +350,7 @@ export class Panel {
       "div",
       { class: "controls" },
       this.slider({
-        label: "Amount",
+        label: t().panel.amount,
         key: `amount:${layer.id}`,
         low: setting.low,
         high: setting.high,
@@ -371,9 +360,9 @@ export class Panel {
         change: (value, live) => this.events.layerAmount(layer.id, value, live),
       }),
       this.segmented(
-        `Where ${setting.label} works`,
-        AREAS.map(({ value, label }) => ({
-          label,
+        t().panel.where(name),
+        AREAS.map((value) => ({
+          label: t().areas[value],
           key: `area:${layer.id}:${value}`,
           pressed: layer.area === value,
           disabled: value !== "everywhere" && doc.regions.length === 0,
@@ -386,11 +375,7 @@ export class Panel {
         h(
           "div",
           { class: "field" },
-          h(
-            "span",
-            { class: "label", id: `uses-${layer.id}` },
-            "Regions it uses",
-          ),
+          h("span", { class: "label", id: `uses-${layer.id}` }, t().panel.uses),
           h(
             "div",
             {
@@ -429,7 +414,7 @@ export class Panel {
             onclick: () => this.events.moveLayer(layer.id, 1),
           },
           icon("up"),
-          "Move up",
+          t().panel.moveUp,
         ),
         h(
           "button",
@@ -441,7 +426,7 @@ export class Panel {
             onclick: () => this.events.moveLayer(layer.id, -1),
           },
           icon("down"),
-          "Move down",
+          t().panel.moveDown,
         ),
         h(
           "button",
@@ -452,7 +437,7 @@ export class Panel {
             onclick: () => this.events.removeLayer(layer.id),
           },
           icon("remove"),
-          "Remove",
+          t().panel.remove,
         ),
       ),
     );
@@ -474,7 +459,7 @@ export class Panel {
       h(
         "div",
         { class: "block-head" },
-        h("h2", { id: "effects-title" }, "Add an effect"),
+        h("h2", { id: "effects-title" }, t().panel.addEffect),
       ),
       h(
         "div",
@@ -493,7 +478,7 @@ export class Panel {
             thumb
               ? h("img", { src: thumb, alt: "" })
               : h("span", { class: "swatch" }),
-            h("span", {}, SETTINGS[effect].label),
+            h("span", {}, t().effects[effect]),
           );
         }),
       ),

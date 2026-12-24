@@ -19,6 +19,8 @@ export interface DialogAction {
   value: string;
   label: string;
   tone?: "primary" | "danger";
+  /** The label's language, when it differs from the editor's (the language switch) */
+  lang?: string;
 }
 
 export interface DialogOptions {
@@ -96,6 +98,7 @@ export function showDialog(
             {
               value: action.value,
               class: action.tone ?? "",
+              lang: action.lang,
               autofocus: action === focusOn(options.actions),
             },
             action.label,

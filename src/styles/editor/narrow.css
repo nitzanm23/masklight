@@ -15,7 +15,8 @@
 
   .topbar {
     gap: 8px;
-    padding: 0 4px 0 10px;
+    padding-block: 0;
+    padding-inline: 10px 4px;
   }
 
   .brand img {
@@ -47,16 +48,16 @@
 
   .scroller {
     top: calc(var(--gap) * 3 + var(--bar) + 50px);
-    left: var(--gap);
-    right: var(--gap);
+    inset-inline-start: var(--gap);
+    inset-inline-end: var(--gap);
     bottom: calc(var(--sheet) + var(--gap) * 2);
   }
 
   .zoombar {
     top: calc(var(--gap) * 2 + var(--bar));
     bottom: auto;
-    left: auto;
-    right: var(--gap);
+    inset-inline-start: auto;
+    inset-inline-end: var(--gap);
     margin: 0;
     padding: 4px;
   }
@@ -67,7 +68,8 @@
 
   .zoom-value {
     min-width: 0;
-    padding: 0 6px 0 10px;
+    padding-block: 0;
+    padding-inline: 10px 6px;
   }
 
   .zoombar .divider {
@@ -76,7 +78,7 @@
 
   .panel {
     top: auto;
-    left: var(--gap);
+    inset-inline-start: var(--gap);
     width: auto;
     height: var(--sheet);
     border-radius: 24px;
@@ -129,8 +131,8 @@
   .welcome {
     top: calc(var(--gap) * 2 + var(--bar));
     bottom: var(--gap);
-    left: var(--gap);
-    right: var(--gap);
+    inset-inline-start: var(--gap);
+    inset-inline-end: var(--gap);
     width: auto;
     align-content: start;
     overflow-y: auto;
@@ -139,9 +141,13 @@
     border-radius: 24px;
   }
 
+  :dir(rtl) .welcome {
+    translate: none;
+  }
+
   .toast {
-    left: var(--gap);
-    right: var(--gap);
+    inset-inline-start: var(--gap);
+    inset-inline-end: var(--gap);
     bottom: calc(var(--sheet) + var(--gap) * 2);
     max-width: calc(100% - var(--gap) * 2);
   }
@@ -150,5 +156,17 @@
 @media (max-width: 420px) {
   .doc-title .meta {
     display: none;
+  }
+}
+
+/* The narrowest phones: the top bar's buttons close up, so More stays on screen (measured: it
+   spills past the edge below 330px) */
+@media (max-width: 329px) {
+  .bar-actions {
+    gap: 1px;
+  }
+
+  .bar-button.export {
+    margin-inline-start: 2px;
   }
 }

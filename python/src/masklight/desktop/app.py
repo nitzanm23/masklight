@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,16 @@ from .api import DesktopApi
 UI = Path(__file__).parent / "ui"
 # The app icon, for the Dock when MaskLight runs from the source, and for Linux windows
 ICON = Path(__file__).parent / "icon.png"
+
+
+def data_dir(platform: str = sys.platform, home: Path | None = None) -> Path:
+    """Where the app keeps the editor's settings, in each system's usual place."""
+    home = home or Path.home()
+    if platform == "darwin":
+        return home / "Library" / "Application Support" / "MaskLight"
+    if platform == "win32":
+        return Path(os.environ.get("APPDATA") or home / "AppData" / "Roaming") / "MaskLight"
+    return Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "masklight"
 
 
 class WindowDialogs:
@@ -116,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     brand_macos()
     dialogs = WindowDialogs()
     start_with = args.path if args.path and args.path.exists() else None
-    api = DesktopApi(dialogs, dialogs.notify, start_with)
+    api = DesktopApi(dialogs, dialogs.notify, start_with, data_dir() / "settings.json")
     dialogs.window = webview.create_window(
         "MaskLight",
         entry,

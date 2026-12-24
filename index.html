@@ -8,25 +8,63 @@
       Footer.
     src/site/main.ts runs the before and after slider and the Menu button on narrow screens
       (menu.ts), and points the main button at the download for this computer.
+    This file is the English page and the source of the Hebrew one at /he/: scripts/hebrew-page.ts
+      swaps in the text from src/i18n/page-he.ts for every data-i18n and data-i18n-attr key.
   -->
 
   <head>
     <!-- Basic Meta -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script data-en-only>
+      // First visit: a browser set to Hebrew opens the Hebrew page. A language picked in the
+      // header or in the editor wins over the browser (src/i18n/index.ts). Left out of /he/
+      try {
+        var picked = localStorage.getItem("masklight:lang:v1");
+        var first =
+          (navigator.languages && navigator.languages[0]) || navigator.language;
+        if (picked ? picked === "he" : /^(he|iw)\b/i.test(first || ""))
+          location.replace("he/" + location.search + location.hash);
+      } catch (error) {
+        // Storage can be blocked. The page then stays in English
+      }
+    </script>
     <meta
       name="description"
+      data-i18n-attr="content:meta.description"
       content="MaskLight is a photo editor that finds the faces, draws a soft region around each one, and stacks blur, pixelate and tone layers inside or outside them. For macOS, Windows and the browser."
     />
     <meta name="author" content="NM Dev · Nitzan Mizrachi" />
     <meta name="theme-color" content="#0b0d12" />
     <meta name="color-scheme" content="dark" />
 
-    <title>MaskLight | Desktop Photo Editor for Faces and Regions</title>
+    <title data-i18n="meta.title">
+      MaskLight | Desktop Photo Editor for Faces and Regions
+    </title>
 
     <link rel="icon" href="./favicon.ico" sizes="32x32" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href="https://nitzanm23.github.io/masklight/" />
+    <link
+      rel="canonical"
+      href="https://nitzanm23.github.io/masklight/"
+      data-i18n-attr="href:meta.url"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://nitzanm23.github.io/masklight/"
+    />
+    <link
+      rel="alternate"
+      hreflang="he"
+      href="https://nitzanm23.github.io/masklight/he/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://nitzanm23.github.io/masklight/"
+    />
 
     <!-- Home screen install (Android, iOS) -->
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -36,14 +74,30 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MaskLight" />
     <meta
+      property="og:locale"
+      content="en_US"
+      data-i18n-attr="content:meta.locale"
+    />
+    <meta
+      property="og:locale:alternate"
+      content="he_IL"
+      data-i18n-attr="content:meta.localeAlternate"
+    />
+    <meta
       property="og:title"
+      data-i18n-attr="content:meta.title"
       content="MaskLight | Desktop Photo Editor for Faces and Regions"
     />
     <meta
       property="og:description"
+      data-i18n-attr="content:meta.ogDescription"
       content="Finds the faces, draws a soft region around each one, and stacks effects inside or outside them. For macOS, Windows and the browser, with one Python engine."
     />
-    <meta property="og:url" content="https://nitzanm23.github.io/masklight/" />
+    <meta
+      property="og:url"
+      content="https://nitzanm23.github.io/masklight/"
+      data-i18n-attr="content:meta.url"
+    />
     <meta
       property="og:image"
       content="https://nitzanm23.github.io/masklight/og-image.jpg"
@@ -52,16 +106,22 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
+      data-i18n-attr="content:meta.imageAlt"
       content="The MaskLight editor on a laptop and a phone: a portrait with a soft oval around the face and the background pixelated"
     />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to the content</a>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to the content</a>
 
     <!-- ========== HEADER ========== -->
     <header class="site-header">
-      <a class="brand" href="./" aria-label="MaskLight home">
+      <a
+        class="brand"
+        href="./"
+        aria-label="MaskLight home"
+        data-i18n-attr="aria-label:nav.home"
+      >
         <picture>
           <source media="(max-width: 500px)" srcset="./brand/mark.svg" />
           <img src="./brand/logo-dark.svg" width="166" height="42" alt="" />
@@ -77,16 +137,39 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
-        Menu
+        <span data-i18n="menu">Menu</span>
       </button>
-      <nav class="site-nav" id="site-nav" aria-label="Page">
-        <a href="#how">How it works</a>
-        <a href="#editor">The editor</a>
+      <nav
+        class="site-nav"
+        id="site-nav"
+        aria-label="Page"
+        data-i18n-attr="aria-label:nav.label"
+      >
+        <a href="#how" data-i18n="nav.how">How it works</a>
+        <a href="#editor" data-i18n="nav.editor">The editor</a>
         <a href="#engine">Python</a>
-        <a href="#download">Download</a>
-        <a href="https://github.com/nitzanm23/masklight">Source code</a>
+        <a href="#download" data-i18n="nav.download">Download</a>
+        <a href="https://github.com/nitzanm23/masklight" data-i18n="nav.source"
+          >Source code</a
+        >
+        <a
+          class="lang-switch"
+          href="./he/"
+          hreflang="he"
+          lang="he"
+          data-lang="he"
+          data-i18n-attr="href:switch.href, hreflang:switch.lang, lang:switch.lang, data-lang:switch.lang"
+          data-i18n="switch.text"
+          >עברית</a
+        >
       </nav>
-      <a class="primary small" href="./app/">Open the web app</a>
+      <a
+        class="primary small"
+        href="./app/"
+        data-i18n-attr="href:app.href"
+        data-i18n="app.open"
+        >Open the web app</a
+      >
     </header>
 
     <main id="main">
@@ -100,21 +183,31 @@
           height="1200"
         />
         <div class="hero-copy">
-          <h1 id="hero-title">
+          <h1 id="hero-title" data-i18n="hero.title">
             A photo editor that knows where the faces are.
           </h1>
-          <p class="lead">
+          <p class="lead" data-i18n="hero.lead">
             MaskLight finds the faces in a photo and draws a soft region around
             each one. Then you stack effects inside the regions or around them:
             blur, pixelate, black and white, and five more.
           </p>
           <div class="hero-actions">
-            <a class="primary" href="#download" data-download-main
+            <a
+              class="primary"
+              href="#download"
+              data-download-main
+              data-i18n="hero.download"
               >Download MaskLight</a
             >
-            <a class="secondary" href="./app/">Open the web app</a>
+            <a
+              class="secondary"
+              href="./app/"
+              data-i18n-attr="href:app.href"
+              data-i18n="app.open"
+              >Open the web app</a
+            >
           </div>
-          <p class="hero-note" data-download-note>
+          <p class="hero-note" data-download-note data-i18n="hero.note">
             Free for macOS and Windows. The web app runs the same editor in your
             browser, with nothing uploaded.
           </p>
@@ -128,6 +221,7 @@
               width="800"
               height="1200"
               alt="An astronaut portrait edited in MaskLight: the face is sharp and in color, the rest is blurred and black and white"
+              data-i18n-attr="alt:hero.photoAlt"
             />
             <img
               class="compare-before"
@@ -143,33 +237,44 @@
               max="100"
               value="38"
               aria-label="Before and after: drag to show the original photo"
+              data-i18n-attr="aria-label:hero.compare"
               data-compare-range
             />
             <span class="compare-seam" aria-hidden="true"></span>
-            <span class="compare-tag before" aria-hidden="true">Original</span>
+            <span
+              class="compare-tag before"
+              aria-hidden="true"
+              data-i18n="hero.original"
+              >Original</span
+            >
             <span class="compare-tag after" aria-hidden="true">MaskLight</span>
             <!-- The face's region, drawn where the editor draws it -->
             <span class="region" aria-hidden="true"
-              ><span class="region-tag">Face 1</span></span
+              ><span class="region-tag" data-i18n="hero.face"
+                >Face 1</span
+              ></span
             >
           </div>
           <!-- The layers panel as the editor shows it: the top row draws last -->
           <div class="layers-panel glass" aria-hidden="true">
-            <p class="layers-title">Layers</p>
+            <p class="layers-title" data-i18n="hero.layers">Layers</p>
             <p class="layer-row">
-              <span class="layer-swatch contrast"></span>Contrast
-              <span class="scope">Inside</span>
+              <span class="layer-swatch contrast"></span
+              ><span data-i18n="hero.contrast">Contrast</span>
+              <span class="scope" data-i18n="hero.inside">Inside</span>
             </p>
             <p class="layer-row">
-              <span class="layer-swatch mono"></span>Black and white
-              <span class="scope">Outside</span>
+              <span class="layer-swatch mono"></span
+              ><span data-i18n="hero.mono">Black and white</span>
+              <span class="scope" data-i18n="hero.outside">Outside</span>
             </p>
             <p class="layer-row">
-              <span class="layer-swatch blur"></span>Blur
-              <span class="scope">Outside</span>
+              <span class="layer-swatch blur"></span
+              ><span data-i18n="hero.blur">Blur</span>
+              <span class="scope" data-i18n="hero.outside">Outside</span>
             </p>
           </div>
-          <figcaption>
+          <figcaption data-i18n="hero.caption">
             One face found by OpenCV, three layers: blur and black and white
             outside the face, more contrast inside it.
           </figcaption>
@@ -178,25 +283,25 @@
 
       <!-- ========== HOW IT WORKS ========== -->
       <section class="section" id="how" aria-labelledby="how-title">
-        <h2 id="how-title">How it works</h2>
+        <h2 id="how-title" data-i18n="how.title">How it works</h2>
         <ol class="steps glass">
           <li class="step">
-            <h3>Open a photo</h3>
-            <p>
+            <h3 data-i18n="how.open">Open a photo</h3>
+            <p data-i18n="how.openText">
               Four Haar cascades in OpenCV look for faces, from people to cats
               and dogs. Each face becomes an oval region with a soft edge.
             </p>
           </li>
           <li class="step">
-            <h3>Shape the regions</h3>
-            <p>
+            <h3 data-i18n="how.shape">Shape the regions</h3>
+            <p data-i18n="how.shapeText">
               Move and resize them, switch between an ellipse and a rectangle,
               and set how far the soft edge reaches. Draw more by hand.
             </p>
           </li>
           <li class="step">
-            <h3>Stack the layers</h3>
-            <p>
+            <h3 data-i18n="how.stack">Stack the layers</h3>
+            <p data-i18n="how.stackText">
               Each layer is one effect with one amount, working outside the
               regions, inside them, or everywhere. Layers draw from the bottom
               up.
@@ -207,8 +312,8 @@
 
       <!-- ========== THE EDITOR ========== -->
       <section class="section" id="editor" aria-labelledby="editor-title">
-        <h2 id="editor-title">The editor</h2>
-        <p class="section-lead">
+        <h2 id="editor-title" data-i18n="editor.title">The editor</h2>
+        <p class="section-lead" data-i18n="editor.lead">
           The photo fills the window and the controls float on glass, tinted by
           the photo's own colors. Compare shows the original under a seam of
           light.
@@ -220,36 +325,39 @@
             height="900"
             loading="lazy"
             alt="The MaskLight editor: a portrait with its face region, the layers panel with a pixelate layer, and the eight effects to add"
+            data-i18n-attr="alt:editor.shotAlt"
           />
         </figure>
       </section>
 
       <!-- ========== ONE ENGINE ========== -->
       <section class="section" id="engine" aria-labelledby="engine-title">
-        <h2 id="engine-title">One Python engine in three places</h2>
-        <p class="section-lead">
+        <h2 id="engine-title" data-i18n="engine.title">
+          One Python engine in three places
+        </h2>
+        <p class="section-lead" data-i18n="engine.lead">
           The effects, masks, face search and project files are one Python
           package, written with NumPy arrays. Every place MaskLight runs calls
           the same code, so the pixels always match.
         </p>
         <div class="places">
           <article class="place glass">
-            <h3>Desktop app</h3>
-            <p>
+            <h3 data-i18n="engine.desktop">Desktop app</h3>
+            <p data-i18n="engine.desktopText">
               A pywebview window around the editor, with Python running on your
               computer. Opens and saves files in place, and edits whole folders.
             </p>
           </article>
           <article class="place glass">
-            <h3>Web app</h3>
-            <p>
+            <h3 data-i18n="engine.web">Web app</h3>
+            <p data-i18n="engine.webText">
               The same editor, with Python compiled to WebAssembly by Pyodide in
               a Web Worker. Your photo stays in the browser tab.
             </p>
           </article>
           <article class="place glass">
-            <h3>Command line</h3>
-            <p>
+            <h3 data-i18n="engine.cli">Command line</h3>
+            <p data-i18n="engine.cliText">
               The package on its own, for scripts. Find faces, export a project,
               or apply one project's layers to a folder.
             </p>
@@ -257,6 +365,7 @@
         </div>
         <pre
           class="code glass"
+          dir="ltr"
         ><code><span class="prompt">$</span> pip install "./python[full]"
 <span class="prompt">$</span> masklight faces portrait.jpg
 r1: x=170.2 y=318.9 width=723.3 height=795.6
@@ -265,32 +374,32 @@ r1: x=170.2 y=318.9 width=723.3 height=795.6
 
       <!-- ========== DETAILS ========== -->
       <section class="section" aria-labelledby="details-title">
-        <h2 id="details-title">Details</h2>
+        <h2 id="details-title" data-i18n="details.title">Details</h2>
         <dl class="details">
           <div>
-            <dt>The original stays as it was</dt>
-            <dd>
+            <dt data-i18n="details.original">The original stays as it was</dt>
+            <dd data-i18n="details.originalText">
               A .masklight project is a ZIP with the untouched photo and the
               edits as JSON. Open it later and change anything.
             </dd>
           </div>
           <div>
-            <dt>Full size on export</dt>
-            <dd>
+            <dt data-i18n="details.export">Full size on export</dt>
+            <dd data-i18n="details.exportText">
               Editing uses a 1280 pixel copy, so sliders answer at once. Export
               draws the same layers on the full photo as PNG, JPEG or WebP.
             </dd>
           </div>
           <div>
-            <dt>A folder at a time</dt>
-            <dd>
+            <dt data-i18n="details.folder">A folder at a time</dt>
+            <dd data-i18n="details.folderText">
               The desktop app applies one photo's layers to a whole folder,
               finding the faces in each photo or keeping your regions.
             </dd>
           </div>
           <div>
-            <dt>Undo for everything</dt>
-            <dd>
+            <dt data-i18n="details.undo">Undo for everything</dt>
+            <dd data-i18n="details.undoText">
               Every change is a step to undo or redo, and a whole slider drag is
               one step.
             </dd>
@@ -304,19 +413,22 @@ r1: x=170.2 y=318.9 width=723.3 height=795.6
         id="download"
         aria-labelledby="download-title"
       >
-        <h2 id="download-title">Download</h2>
-        <p class="section-lead">
-          Version 1.0. The installers are not signed with a paid developer
+        <h2 id="download-title" data-i18n="download.title">Download</h2>
+        <p class="section-lead" data-i18n="download.lead">
+          Version 1.1. The installers are not signed with a paid developer
           certificate yet, so your computer asks once before the first launch.
         </p>
         <div class="platforms">
           <article class="platform glass" data-platform="mac">
             <h3>macOS</h3>
-            <p class="requires">macOS 14 Sonoma or later</p>
+            <p class="requires" data-i18n="download.macRequires">
+              macOS 14 Sonoma or later
+            </p>
             <div class="platform-actions">
               <a
                 class="primary"
                 href="https://github.com/nitzanm23/masklight/releases/latest/download/MaskLight-macOS-AppleSilicon.dmg"
+                data-i18n="download.appleSilicon"
                 >Apple silicon (M1 and later)</a
               >
               <a
@@ -326,12 +438,14 @@ r1: x=170.2 y=318.9 width=723.3 height=795.6
               >
             </div>
             <ol class="first-launch">
-              <li>Open the .dmg and drag MaskLight to Applications.</li>
-              <li>
+              <li data-i18n="download.mac1">
+                Open the .dmg and drag MaskLight to Applications.
+              </li>
+              <li data-i18n="download.mac2">
                 Open MaskLight. macOS says it cannot check the app, so click
                 Done.
               </li>
-              <li>
+              <li data-i18n="download.mac3">
                 In System Settings, open Privacy &amp; Security, scroll down and
                 click Open Anyway next to MaskLight.
               </li>
@@ -339,25 +453,32 @@ r1: x=170.2 y=318.9 width=723.3 height=795.6
           </article>
           <article class="platform glass" data-platform="windows">
             <h3>Windows</h3>
-            <p class="requires">Windows 10 or 11, 64-bit</p>
+            <p class="requires" data-i18n="download.winRequires">
+              Windows 10 or 11, 64-bit
+            </p>
             <div class="platform-actions">
               <a
                 class="primary"
                 href="https://github.com/nitzanm23/masklight/releases/latest/download/MaskLight-Windows-Setup.exe"
+                data-i18n="download.installer"
                 >Download the installer</a
               >
             </div>
             <ol class="first-launch">
-              <li>Run MaskLight-Windows-Setup.exe.</li>
-              <li>
+              <li data-i18n="download.win1">
+                Run MaskLight-Windows-Setup.exe.
+              </li>
+              <li data-i18n="download.win2">
                 If Microsoft Defender SmartScreen appears, click More info, then
                 Run anyway.
               </li>
-              <li>Finish the setup and open MaskLight from the Start menu.</li>
+              <li data-i18n="download.win3">
+                Finish the setup and open MaskLight from the Start menu.
+              </li>
             </ol>
           </article>
         </div>
-        <p class="download-more">
+        <p class="download-more" data-i18n="download.more">
           Every version, with its changes, is on the
           <a href="https://github.com/nitzanm23/masklight/releases"
             >releases page</a
@@ -375,9 +496,12 @@ r1: x=170.2 y=318.9 width=723.3 height=795.6
         alt=""
         class="footer-logo"
       />
-      <p>Desktop and web app · Portfolio demonstration</p>
+      <p data-i18n="footer.kind">
+        Desktop and web app · Portfolio demonstration
+      </p>
       <p>
-        &copy; <span data-year>2026</span> MaskLight. Built by
+        &copy; <span data-year>2026</span>
+        <span data-i18n="footer.built">MaskLight. Built by</span>
         <a
           class="footer-credit"
           href="https://nm-dev.com"

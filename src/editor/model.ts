@@ -6,6 +6,8 @@
  * returns a new document and leaves the old one as it was, so the history can keep both.
  */
 
+import { t } from "../i18n";
+
 export type Shape = "rectangle" | "ellipse";
 export type Area = "everywhere" | "inside" | "outside";
 export type Effect =
@@ -56,7 +58,10 @@ export interface Setting {
   unit: "px" | "%" | "";
 }
 
-/** The same ranges as SETTINGS in effects.py. A test compares the two through Pyodide */
+/**
+ * The same ranges as SETTINGS in effects.py. A test compares the two through Pyodide. The labels
+ * are the engine's English names; the editor shows t().effects in its own language
+ */
 export const SETTINGS: Record<Effect, Setting> = {
   blur: { label: "Blur", low: 1, high: 60, start: 16, unit: "px" },
   pixelate: { label: "Pixelate", low: 2, high: 120, start: 28, unit: "px" },
@@ -88,11 +93,8 @@ export const SETTINGS: Record<Effect, Setting> = {
 
 export const EFFECTS = Object.keys(SETTINGS) as Effect[];
 
-export const AREAS: { value: Area; label: string }[] = [
-  { value: "outside", label: "Outside" },
-  { value: "inside", label: "Inside" },
-  { value: "everywhere", label: "Everywhere" },
-];
+/** Where a layer can work, in the order the panel offers them */
+export const AREAS: Area[] = ["outside", "inside", "everywhere"];
 
 export const MAX_REGIONS = 64;
 export const MAX_LAYERS = 32;
@@ -125,13 +127,13 @@ export function nextId(prefix: "r" | "l", taken: { id: string }[]): string {
 export const nextRegionNumber = (doc: MaskDocument) =>
   Number(nextId("r", doc.regions).slice(1));
 
-/** "Region 3" for r3, and the place in the list for ids from elsewhere */
+/** "Region 3" for r3, and the place in the list for ids from elsewhere, in the editor's language */
 export function regionLabel(doc: MaskDocument, id: string): string {
   const match = /^r(\d+)$/.exec(id);
   const number = match
     ? Number(match[1])
     : doc.regions.findIndex((r) => r.id === id) + 1;
-  return `Region ${number}`;
+  return t().region(number);
 }
 
 // --- Regions ---
@@ -255,22 +257,20 @@ export const layerUses = (layer: Layer, regionId: string) =>
   layer.regions === null || layer.regions.includes(regionId);
 
 /** An amount with its unit: "16 px", "80%", or "35" for effects without a unit */
-export function amountText(effect: Effect, amount: number): string {
-  const unit = SETTINGS[effect].unit;
-  return unit === "%"
-    ? `${amount}%`
-    : unit
-      ? `${amount} ${unit}`
-      : String(amount);
+export const amountText = (effect: Effect, amount: number): string =>
+  t().amount(amount, SETTINGS[effect].unit);
+
+/** A layer's amount and where it works, such as "16 px, outside 2 regions" */
+export function layerMeta(doc: MaskDocument, layer: Layer): string {
+  const count =
+    layer.regions === null ? doc.regions.length : layer.regions.length;
+  return t().layerMeta(
+    amountText(layer.effect, layer.amount),
+    layer.area,
+    count,
+  );
 }
 
 /** A short description of a layer, such as "Blur 16 px, outside 2 regions" */
-export function describeLayer(doc: MaskDocument, layer: Layer): string {
-  const setting = SETTINGS[layer.effect];
-  const amount = amountText(layer.effect, layer.amount);
-  if (layer.area === "everywhere")
-    return `${setting.label} ${amount}, everywhere`;
-  const count =
-    layer.regions === null ? doc.regions.length : layer.regions.length;
-  return `${setting.label} ${amount}, ${layer.area} ${count} ${count === 1 ? "region" : "regions"}`;
-}
+export const describeLayer = (doc: MaskDocument, layer: Layer): string =>
+  `${t().effects[layer.effect]} ${layerMeta(doc, layer)}`;

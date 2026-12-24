@@ -32,7 +32,7 @@ main {
 .skip-link {
   position: absolute;
   top: -100px;
-  left: 16px;
+  inset-inline-start: 16px;
   padding: 10px 14px;
   border-radius: 10px;
   background: var(--light);
@@ -59,7 +59,7 @@ main {
 }
 
 .site-header .brand {
-  margin-right: auto;
+  margin-inline-end: auto;
   border-radius: 10px;
 }
 
@@ -80,6 +80,12 @@ main {
 
 .site-nav a:hover {
   color: var(--text);
+}
+
+/* The other language, set apart from the section links by a rule */
+.site-nav .lang-switch {
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--line);
 }
 
 /* The Menu button and its panel, on narrow screens only (src/site/menu.ts) */
@@ -110,7 +116,7 @@ main {
 .hero-glow {
   position: absolute;
   top: -180px;
-  right: -10%;
+  inset-inline-end: -10%;
   width: 70%;
   height: auto;
   filter: blur(110px) saturate(1.4);
@@ -168,7 +174,9 @@ main {
   border-radius: 30px;
 }
 
+/* The photo and its seam stay left to right on the Hebrew page too */
 .compare-photo {
+  direction: ltr;
   --split: 38%;
   position: relative;
   overflow: hidden;
@@ -194,9 +202,9 @@ main {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: var(--split);
+  inset-inline-start: var(--split);
   width: 2px;
-  margin-left: -1px;
+  margin-inline-start: -1px;
   background: var(--light-soft);
   box-shadow:
     0 0 14px var(--light),
@@ -208,7 +216,7 @@ main {
   content: "";
   position: absolute;
   top: 50%;
-  left: 50%;
+  inset-inline-start: 50%;
   width: 46px;
   height: 46px;
   border: 1px solid var(--rim);
@@ -253,11 +261,11 @@ main {
 }
 
 .compare-tag.before {
-  left: 14px;
+  inset-inline-start: 14px;
 }
 
 .compare-tag.after {
-  right: 14px;
+  inset-inline-end: 14px;
 }
 
 .compare figcaption {
@@ -270,7 +278,7 @@ main {
 .region {
   position: absolute;
   top: 11%;
-  left: 23%;
+  inset-inline-start: 23%;
   width: 55%;
   height: 43%;
   border: 1.5px dashed rgb(255 211 138 / 0.9);
@@ -293,17 +301,22 @@ main {
 }
 
 .region::before {
-  left: -5px;
+  inset-inline-start: -5px;
 }
 
 .region::after {
-  right: -5px;
+  inset-inline-end: -5px;
+}
+
+/* Words on the photo still read right to left on the Hebrew page */
+:lang(he) .compare-photo :is(.region-tag, .compare-tag) {
+  direction: rtl;
 }
 
 .region-tag {
   position: absolute;
   top: -12px;
-  left: 50%;
+  inset-inline-start: 50%;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--light);
@@ -316,7 +329,7 @@ main {
 /* The layers panel floats over the photo's edge, as it floats over the canvas */
 .layers-panel {
   position: absolute;
-  right: -44px;
+  inset-inline-end: -44px;
   bottom: 130px;
   width: 220px;
   padding: 12px;
@@ -364,7 +377,7 @@ main {
 }
 
 .scope {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--light-soft);
 }
 
@@ -546,7 +559,8 @@ main {
 .first-launch {
   display: grid;
   gap: 8px;
-  padding: 16px 0 0 20px;
+  padding: 16px 0 0;
+  padding-inline-start: 20px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   list-style: decimal;
@@ -627,7 +641,7 @@ main {
   }
 
   .layers-panel {
-    right: 12px;
+    inset-inline-end: 12px;
     bottom: 64px;
   }
 
@@ -645,7 +659,7 @@ main {
 
 /* The header's links fold into the Menu button where all five and the web app button stop
    fitting on one line beside the logo. Keep in step with src/site/main.ts */
-@media (max-width: 860px) {
+@media (max-width: 919px) {
   .site-header {
     flex-wrap: wrap;
   }
@@ -693,8 +707,8 @@ main {
     .menu-open .site-nav {
       position: absolute;
       top: calc(100% - 6px);
-      right: 20px;
-      left: 20px;
+      inset-inline-end: 20px;
+      inset-inline-start: 20px;
       display: grid;
       gap: 2px;
       padding: 8px;
@@ -707,6 +721,15 @@ main {
     .menu-open .site-nav a {
       padding: 12px 14px;
       border-radius: 8px;
+    }
+
+    /* In the panel, the rule above the language link runs across instead of beside it */
+    .menu-open .site-nav .lang-switch {
+      margin-top: 4px;
+      padding-inline-start: 14px;
+      border-inline-start: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0 0 8px 8px;
     }
   }
 }
@@ -723,5 +746,18 @@ main {
 
   .layers-panel {
     width: 190px;
+  }
+}
+
+/* The narrowest phones: the Menu button keeps its icon and its name for screen readers, so the
+   header stays on one row (measured: the word stops fitting below 328px) */
+@media (max-width: 327px) {
+  .menu-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

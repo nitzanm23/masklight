@@ -7,29 +7,48 @@ returns, converted to JSON. Bytes cannot travel as JSON, so images and files go 
 The file dialogs sit behind the small Dialogs interface. The app passes in real dialogs from
 pywebview, and the tests pass in fake ones, so every method here runs in pytest without a
 window.
+
+The editor keeps its settings (the language, the last export format) here rather than in the
+web view's storage, which the app's local server would lose: it starts on a new port each time.
+The dialogs name their file types in the editor's language.
 """
 
 from __future__ import annotations
 
 import base64
+import json
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from ..batch import EXTENSIONS, Result, find_photos, run_batch
 from ..document import read_document
-from ..images import Format, check_format
+from ..images import check_format
 from ..session import Session, versions
 
-PHOTO_TYPES = ("Photos (*.jpg;*.jpeg;*.png;*.webp)",)
-PROJECT_TYPES = ("MaskLight projects (*.masklight)",)
-IMAGE_TYPES: dict[Format, tuple[str, ...]] = {
-    "png": ("PNG image (*.png)",),
-    "jpeg": ("JPEG image (*.jpg;*.jpeg)",),
-    "webp": ("WebP image (*.webp)",),
+Kind = Literal["photos", "projects", "png", "jpeg", "webp"]
+
+# The file types each dialog offers, in each language the editor speaks
+FILE_TYPES: dict[str, dict[Kind, str]] = {
+    "en": {
+        "photos": "Photos (*.jpg;*.jpeg;*.png;*.webp)",
+        "projects": "MaskLight projects (*.masklight)",
+        "png": "PNG image (*.png)",
+        "jpeg": "JPEG image (*.jpg;*.jpeg)",
+        "webp": "WebP image (*.webp)",
+    },
+    "he": {
+        "photos": "תמונות (*.jpg;*.jpeg;*.png;*.webp)",
+        "projects": "פרויקטים של MaskLight (*.masklight)",
+        "png": "תמונת PNG (*.png)",
+        "jpeg": "תמונת JPEG (*.jpg;*.jpeg)",
+        "webp": "תמונת WebP (*.webp)",
+    },
 }
+# The longest setting value kept, so a bad call cannot grow the file without end
+MAX_SETTING = 200
 
 
 class Dialogs(Protocol):
@@ -78,8 +97,12 @@ class DesktopApi:
         dialogs: Dialogs,
         notify: Callable[[str, dict[str, Any]], None] | None = None,
         start_with: Path | None = None,
+        settings_file: Path | None = None,
     ) -> None:
         self._session = Session()
+        self._settings_file = settings_file
+        self._settings: dict[str, str] = self._read_settings()
+        self._language = "en"
         self._dialogs = dialogs
         self._notify = notify or (lambda event, data: None)
         self._lock = threading.Lock()
@@ -88,6 +111,45 @@ class DesktopApi:
 
     def _failure(self, error: Exception) -> dict[str, Any]:
         return {"error": str(error)}
+
+    def _types(self, *kinds: Kind) -> tuple[str, ...]:
+        return tuple(FILE_TYPES[self._language][kind] for kind in kinds)
+
+    # --- Settings and language ---
+
+    def _read_settings(self) -> dict[str, str]:
+        """The saved settings, or none when the file is missing or damaged."""
+        if self._settings_file is None:
+            return {}
+        try:
+            saved = json.loads(self._settings_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        if not isinstance(saved, dict):
+            return {}
+        return {k: v for k, v in saved.items() if isinstance(k, str) and isinstance(v, str)}
+
+    def settings(self) -> dict[str, str]:
+        """Everything the editor stored, which it reads once as it starts."""
+        return dict(self._settings)
+
+    def save_setting(self, key: str, value: str) -> None:
+        """Store one setting and write the file. A file that cannot be written is skipped."""
+        if not isinstance(key, str) or not isinstance(value, str) or len(value) > MAX_SETTING:
+            return
+        self._settings[key] = value
+        if self._settings_file is None:
+            return
+        try:
+            self._settings_file.parent.mkdir(parents=True, exist_ok=True)
+            self._settings_file.write_text(json.dumps(self._settings, indent=2), encoding="utf-8")
+        except OSError:
+            pass  # The setting still lasts until the app closes
+
+    def set_language(self, lang: str) -> None:
+        """Name the dialogs' file types in the editor's language: "en" or "he"."""
+        if lang in FILE_TYPES:
+            self._language = lang
 
     # --- Opening ---
 
@@ -102,7 +164,7 @@ class DesktopApi:
 
     def choose_photo(self) -> dict[str, Any] | None:
         """Ask for a photo or a project and open it. None when the dialog is cancelled."""
-        path = self._dialogs.open_file(PHOTO_TYPES + PROJECT_TYPES)
+        path = self._dialogs.open_file(self._types("photos", "projects"))
         return None if path is None else self._open_path(path)
 
     def _open_path(self, path: Path) -> dict[str, Any]:
@@ -184,7 +246,7 @@ class DesktopApi:
             return self._failure(error)
         photo = self._session.photo
         stem = Path(photo.name).stem if photo else "photo"
-        path = self._dialogs.save_file(f"{stem}-masklight{EXTENSIONS[chosen]}", IMAGE_TYPES[chosen])
+        path = self._dialogs.save_file(f"{stem}-masklight{EXTENSIONS[chosen]}", self._types(chosen))
         if path is None:
             return None
         try:
@@ -203,7 +265,7 @@ class DesktopApi:
         if path is None or save_as:
             photo = self._session.photo
             stem = Path(photo.name).stem if photo else "photo"
-            path = self._dialogs.save_file(f"{stem}.masklight", PROJECT_TYPES)
+            path = self._dialogs.save_file(f"{stem}.masklight", self._types("projects"))
             if path is None:
                 return None
         try:

@@ -38,6 +38,9 @@ export interface DesktopApi {
     format: ExportFormat,
     faces: boolean,
   ): Promise<Answer>;
+  settings(): Promise<Record<string, string>>;
+  save_setting(key: string, value: string): Promise<null>;
+  set_language(lang: string): Promise<null>;
 }
 
 declare global {
@@ -64,6 +67,35 @@ export function fromBase64(text: string): Uint8Array<ArrayBuffer> {
 
 const jpeg = (text: unknown) =>
   new Blob([fromBase64(text as string)], { type: "image/jpeg" });
+
+/**
+ * The editor's settings in the desktop app, kept by Python in a file in the user's settings
+ * folder. The web view's own storage would not last: the app's local server starts on a new
+ * port each launch, and storage belongs to the address. All settings are read once at the
+ * start, so reading stays synchronous like localStorage. Each write goes on to Python
+ */
+export class DesktopStorage implements Pick<Storage, "getItem" | "setItem"> {
+  private constructor(
+    private api: Pick<DesktopApi, "save_setting">,
+    private values: Map<string, string>,
+  ) {}
+
+  static async load(
+    api: Pick<DesktopApi, "settings" | "save_setting">,
+  ): Promise<DesktopStorage> {
+    const saved = await api.settings().catch(() => ({}));
+    return new DesktopStorage(api, new Map(Object.entries(saved)));
+  }
+
+  getItem(key: string): string | null {
+    return this.values.get(key) ?? null;
+  }
+
+  setItem(key: string, value: string): void {
+    this.values.set(key, value);
+    void this.api.save_setting(key, value).catch(() => {});
+  }
+}
 
 /** Throws the engine's message when the answer is { error } */
 function check<T extends Answer>(answer: T): T {

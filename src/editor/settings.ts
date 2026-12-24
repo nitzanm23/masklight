@@ -1,20 +1,28 @@
 /**
  * MaskLight: the settings the editor remembers between visits.
  *
- * Only the last export format, stored under masklight:settings:v1. Storage can be missing,
- * full or blocked (some private windows), so reading falls back to the defaults and writing
- * fails quietly.
+ * Only the last export format, stored under masklight:settings:v1. The language has a key of
+ * its own (i18n/index.ts). Storage can be missing, full or blocked (some private windows), so
+ * reading falls back to the defaults and writing fails quietly.
  */
 
+import { t } from "../i18n";
 import type { ExportFormat } from "./engine/types";
 
 export const STORAGE_KEY = "masklight:settings:v1";
 
-export const FORMATS: { value: ExportFormat; label: string; note: string }[] = [
-  { value: "png", label: "PNG", note: "Every pixel exactly, the largest file" },
-  { value: "jpeg", label: "JPEG", note: "Smaller, for sharing and email" },
-  { value: "webp", label: "WebP", note: "The smallest, for websites" },
+export const FORMATS: { value: ExportFormat; label: string }[] = [
+  { value: "png", label: "PNG" },
+  { value: "jpeg", label: "JPEG" },
+  { value: "webp", label: "WebP" },
 ];
+
+/** The formats as the export dialog offers them, each with a note in the editor's language */
+export const formatChoices = () =>
+  FORMATS.map((format) => ({ ...format, note: t().formats[format.value] }));
+
+/** What the editor needs of a store: localStorage on the website, a file in the desktop app */
+export type KeyValueStore = Pick<Storage, "getItem" | "setItem">;
 
 export interface Settings {
   format: ExportFormat;
@@ -23,7 +31,7 @@ export interface Settings {
 const DEFAULTS: Settings = { format: "png" };
 
 /** The saved settings, with the default for anything missing or unknown */
-export function loadSettings(storage: Storage | null): Settings {
+export function loadSettings(storage: KeyValueStore | null): Settings {
   try {
     const saved = JSON.parse(
       storage?.getItem(STORAGE_KEY) ?? "{}",
@@ -37,7 +45,7 @@ export function loadSettings(storage: Storage | null): Settings {
 
 /** Stores the settings, or keeps them for this visit only when storage fails */
 export function saveSettings(
-  storage: Storage | null,
+  storage: KeyValueStore | null,
   settings: Settings,
 ): void {
   try {

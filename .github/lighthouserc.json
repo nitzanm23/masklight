@@ -5,6 +5,7 @@
       "startServerReadyPattern": "Local",
       "url": [
         "http://localhost:4173/masklight/",
+        "http://localhost:4173/masklight/he/",
         "http://localhost:4173/masklight/app/"
       ],
       "numberOfRuns": 3

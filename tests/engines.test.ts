@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BrowserEngine, type WorkerLike } from "../src/editor/engine/browser";
 import {
   DesktopEngine,
+  DesktopStorage,
   fromBase64,
   toBase64,
   type DesktopApi,
@@ -150,5 +151,33 @@ describe("DesktopEngine", () => {
     });
     events.dispatchEvent(new CustomEvent("masklight:batch", { detail: {} }));
     expect(progress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("DesktopStorage", () => {
+  it("reads the saved settings once, and sends every write on to Python", async () => {
+    const save_setting = vi.fn(async () => null);
+    const storage = await DesktopStorage.load({
+      settings: async () => ({ "masklight:lang:v1": "he" }),
+      save_setting,
+    });
+    expect(storage.getItem("masklight:lang:v1")).toBe("he");
+    expect(storage.getItem("missing")).toBeNull();
+    storage.setItem("masklight:settings:v1", '{"format":"jpeg"}');
+    expect(storage.getItem("masklight:settings:v1")).toBe('{"format":"jpeg"}');
+    expect(save_setting).toHaveBeenCalledWith(
+      "masklight:settings:v1",
+      '{"format":"jpeg"}',
+    );
+  });
+
+  it("starts empty when Python cannot read its settings", async () => {
+    const storage = await DesktopStorage.load({
+      settings: async () => {
+        throw new Error("no file");
+      },
+      save_setting: async () => null,
+    });
+    expect(storage.getItem("masklight:lang:v1")).toBeNull();
   });
 });

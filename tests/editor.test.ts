@@ -8,6 +8,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Editor } from "../src/editor/editor";
+import { LANG_KEY, applyLanguage, type Lang } from "../src/i18n";
 import type { Engine, Opened } from "../src/editor/engine/types";
 import type { MaskDocument, Region } from "../src/editor/model";
 
@@ -64,22 +65,30 @@ function fakeEngine(kind: "browser" | "desktop" = "browser") {
   return { engine, previews, saved };
 }
 
-async function start(kind: "browser" | "desktop" = "browser") {
+async function start(
+  kind: "browser" | "desktop" = "browser",
+  lang: Lang = "en",
+  storage: Pick<Storage, "getItem" | "setItem"> | null = null,
+) {
   document.body.innerHTML = '<div id="root"></div>';
+  applyLanguage(document, lang);
   const fake = fakeEngine(kind);
+  const reload = vi.fn();
   new Editor({
     engine: fake.engine,
     root: document.getElementById("root") as HTMLElement,
     base: "/",
     samples: [{ id: "person", label: "Portrait", width: 853, height: 1280 }],
     site: "/",
-    storage: null,
+    storage,
     fetchBytes: async () => new Uint8Array([1]),
     reduceMotion: true,
     mac: false,
+    lang,
+    reload,
   });
   await flush();
-  return fake;
+  return { ...fake, reload };
 }
 
 const $ = <T extends Element = HTMLElement>(selector: string) =>
@@ -288,5 +297,72 @@ describe("the panel on a phone", () => {
     expect(
       $('.sheet-tabs [data-tab="layers"]').getAttribute("aria-selected"),
     ).toBe("false");
+  });
+});
+
+describe("the editor in Hebrew", () => {
+  beforeEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("builds every control in Hebrew, right to left", async () => {
+    await start("browser", "he");
+    expect(document.documentElement.dir).toBe("rtl");
+    expect($(".welcome h2").textContent).toBe("פתחו תמונה כדי להתחיל");
+    expect($(".bar-button.export").getAttribute("aria-label")).toBe("ייצוא");
+    expect($(".sample span").textContent).toBe("דיוקן");
+    await openSample();
+    expect($('[data-key="add:grayscale"]').textContent).toBe("שחור־לבן");
+    $<HTMLButtonElement>('[data-key="add:brightness"]').click();
+    await flush();
+    // A negative amount keeps its sign before the number inside Hebrew text
+    expect($(".layer .meta").textContent).toBe(
+      "\u206635\u2069, מחוץ לאזור אחד",
+    );
+  });
+
+  it("switches language from More, storing the pick and opening the editor again", async () => {
+    const stored = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => void stored.set(key, value),
+    };
+    const { reload } = await start("browser", "en", storage);
+    $<HTMLButtonElement>(".bar-button.more").click();
+    await flush(2);
+    const item = $<HTMLButtonElement>('dialog button[value="language"]');
+    expect(item.textContent).toBe("עברית");
+    expect(item.lang).toBe("he");
+    item.click();
+    await flush(2);
+    expect(stored.get(LANG_KEY)).toBe("he");
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("asks before a switch would lose unsaved edits", async () => {
+    const { reload } = await start("browser", "he");
+    await openSample();
+    $<HTMLButtonElement>('[data-key="add:blur"]').click();
+    await flush();
+    $<HTMLButtonElement>(".bar-button.more").click();
+    await flush(2);
+    expect($('dialog button[value="language"]').textContent).toBe("English");
+    $<HTMLButtonElement>('dialog button[value="language"]').click();
+    await flush(2);
+    expect($("dialog[open] h2").textContent).toBe("לבטל את העריכות?");
+    $<HTMLButtonElement>('dialog[open] button[value="keep"]').click();
+    await flush(2);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("shows the engine's known errors in Hebrew", async () => {
+    const { engine } = await start("browser", "he");
+    engine.openPhoto = async () => {
+      throw new Error("This file is not a photo MaskLight can open.");
+    };
+    await openSample();
+    expect($(".toast").textContent).toBe(
+      "MaskLight לא יכול לפתוח את הקובץ הזה כתמונה.",
+    );
   });
 });
