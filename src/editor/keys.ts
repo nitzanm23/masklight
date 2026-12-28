@@ -29,11 +29,11 @@ export type Command =
   | `nudge:${number}:${number}`;
 
 export interface KeyContext {
-  /** Whether the Command key (Mac) or Ctrl (elsewhere) is the shortcut key */
+  /** Whether the Command key (Mac) or Ctrl (elsewhere) is the shortcut key. */
   mac: boolean;
-  /** Whether a photo is open */
+  /** Whether a photo is open. */
   editing: boolean;
-  /** Whether a region is selected, for Delete and the arrow keys */
+  /** Whether a region is selected, for Delete and the arrow keys. */
   regionSelected: boolean;
 }
 
@@ -63,7 +63,7 @@ const ARROWS: Record<string, [number, number]> = {
   arrowdown: [0, 1],
 };
 
-/** The command for a key press, or null when the key is not a shortcut here */
+/** The command for a key press, or null when the key is not a shortcut here. */
 export function commandFor(
   event: KeyPress,
   context: KeyContext,
@@ -78,7 +78,7 @@ export function commandFor(
     return null;
   }
   if (!context.editing || event.altKey || isTyping(event.target)) return null;
-  // A focused button keeps Space and Enter for itself
+  // A focused button keeps Space and Enter for itself.
   if (
     event.target instanceof HTMLButtonElement &&
     (key === " " || key === "enter")

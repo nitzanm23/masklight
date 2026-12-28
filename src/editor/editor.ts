@@ -52,7 +52,7 @@ import { aboutBody, shortcutsBody } from "./ui/help";
 import { Toast } from "./ui/toast";
 import { Welcome, type Sample } from "./ui/welcome";
 
-/** Where narrow.css hides Redo from the top bar. Keep the two in step */
+/** Where narrow.css hides Redo from the top bar. Keep the two in step. */
 const NARROW = "(max-width: 899px)";
 
 export type { Sample } from "./ui/welcome";
@@ -60,39 +60,40 @@ export type { Sample } from "./ui/welcome";
 export interface EditorOptions {
   engine: Engine;
   root: HTMLElement;
-  /** The site's base path, where samples/ and brand/ are */
+  /** The site's base path, where samples/ and brand/ are. */
   base: string;
   samples: Sample[];
-  /** The product page in each language, which the web app links back to */
+  /** The product page in each language, which the web app links back to. */
   sites: Record<Lang, string>;
-  /** localStorage, or the desktop app's settings file. Null where storage is blocked */
+  /** localStorage, or the desktop app's settings file. Null where storage is blocked. */
   storage: KeyValueStore | null;
   fetchBytes(url: string): Promise<Uint8Array>;
   reduceMotion: boolean;
-  /** Whether shortcuts use the Command key */
+  /** Whether shortcuts use the Command key. */
   mac: boolean;
-  /** The language the editor starts in. More offers the other one */
+  /** The language the editor starts in. More offers the other one. */
   lang: Lang;
   /**
    * Puts the page and the app in a language: its direction, the messages, the stored pick, and
-   * on the desktop the file dialogs
+   * on the desktop the file dialogs.
    */
   setLanguage(lang: Lang): void;
 }
 
-// A drawn region starts with a soft edge of this share of its half width
+// A drawn region starts with a soft edge of this share of its half width.
 const DRAWN_FEATHER = 15;
 
+/** The editor: the engine, the stage, the panel and the history, joined by commands. */
 export class Editor {
   private engine: Engine;
   private stage: Stage;
-  // Built by buildControls(), which the constructor calls, and again for another language
+  // Built by buildControls(), which the constructor calls, and again for another language.
   private panel!: Panel;
   private chrome!: Chrome;
   private welcome!: Welcome;
   private toast = new Toast();
   private history = new History<MaskDocument | null>(null);
-  /** The document as it was last opened or saved, to know when there are unsaved edits */
+  /** The document as it was last opened or saved, to know when there are unsaved edits. */
   private savedDoc: MaskDocument | null = null;
   private photoName = "";
   private region: string | null = null;
@@ -106,9 +107,9 @@ export class Editor {
   private settings: Settings;
   private versions: Record<string, string> = {};
   private lang: Lang;
-  /** Why Python did not start, if it did not, to show again in another language */
+  /** Why Python did not start, if it did not, to show again in another language. */
   private failure: string | null = null;
-  /** The engine's last loading message, in English, to show again in another language */
+  /** The engine's last loading message, in English, to show again in another language. */
   private loading: string | null = null;
   private app: HTMLElement;
   private fileInput: HTMLInputElement;
@@ -164,7 +165,7 @@ export class Editor {
     void this.start();
   }
 
-  /** Builds the controls that hold words, in the current language */
+  /** Builds the controls that hold words, in the current language. */
   private buildControls(): void {
     const { base, mac } = this.options;
     const site = this.options.sites[this.lang];
@@ -219,7 +220,7 @@ export class Editor {
     return this.doc !== null && this.doc !== this.savedDoc;
   }
 
-  /** Runs a command from a button or a key */
+  /** Runs a command from a button or a key. */
   private run(command: ChromeCommand): void {
     if (command.startsWith("nudge:")) {
       const [, dx, dy] = command.split(":").map(Number);
@@ -248,7 +249,6 @@ export class Editor {
   }
 
   // --- Starting ---
-
   private async start(): Promise<void> {
     try {
       this.versions = await this.engine.ready;
@@ -269,7 +269,6 @@ export class Editor {
   }
 
   // --- Opening ---
-
   private async choose(): Promise<void> {
     if (!(await this.confirmDiscard())) return;
     const choose = this.engine.choose?.bind(this.engine);
@@ -330,11 +329,11 @@ export class Editor {
       ]),
     );
     this.refresh();
-    // A new photo starts with its faces found. A project keeps the regions it was saved with
+    // A new photo starts with its faces found. A project keeps the regions it was saved with.
     if (!opened.document) await this.findFaces(true);
   }
 
-  /** Asks before throwing away unsaved edits. True when it is fine to go on */
+  /** Asks before throwing away unsaved edits. True when it is fine to go on. */
   private async confirmDiscard(): Promise<boolean> {
     if (!this.unsaved) return true;
     const words = t().editor;
@@ -350,8 +349,7 @@ export class Editor {
   }
 
   // --- Editing ---
-
-  /** Makes a change to the open document, records it, redraws, and asks for a preview */
+  /** Makes a change to the open document, records it, redraws, and asks for a preview. */
   private edit(
     change: (doc: MaskDocument) => MaskDocument,
     key: string | null = null,
@@ -400,7 +398,7 @@ export class Editor {
     this.afterSlider(live);
   }
 
-  /** While a slider moves only the stage and the preview update. Letting go redraws the panel */
+  /** While a slider moves only the stage and the preview update. Letting go redraws the panel. */
   private afterSlider(live: boolean): void {
     if (live) this.stage.setDocument(this.doc as MaskDocument, this.region);
     else {
@@ -425,7 +423,7 @@ export class Editor {
     this.refresh();
     try {
       const faces = await this.engine.findFaces(nextRegionNumber(doc));
-      // The document may have changed during the search, so the faces join the current one
+      // The document may have changed during the search, so the faces join the current one.
       if (faces.length > 0) {
         this.edit((current) => addRegions(current, faces));
         if (!this.options.reduceMotion)
@@ -433,7 +431,7 @@ export class Editor {
         this.toast.show(t().editor.found(faces.length));
       } else if (!automatic) this.toast.show(t().editor.noFaces);
       if (automatic) {
-        // The search was part of opening, so it is not a step to undo
+        // The search was part of opening, so it is not a step to undo.
         this.history.reset(this.doc);
         this.savedDoc = this.doc;
       }
@@ -453,7 +451,7 @@ export class Editor {
     if (this.history.redo()) this.afterHistory();
   }
 
-  /** Clears selections that point at regions or layers the restored document does not have */
+  /** Clears selections that point at regions or layers the restored document does not have. */
   private afterHistory(): void {
     const doc = this.doc as MaskDocument;
     if (!doc.regions.some((r) => r.id === this.region)) this.region = null;
@@ -473,7 +471,6 @@ export class Editor {
   }
 
   // --- Preview ---
-
   private requestPreview(): void {
     this.dirty = true;
     if (!this.rendering) void this.renderPreviews();
@@ -501,7 +498,6 @@ export class Editor {
   }
 
   // --- Saving ---
-
   private async save(saveAs = false): Promise<void> {
     const doc = this.doc;
     if (!doc) return;
@@ -604,7 +600,6 @@ export class Editor {
   }
 
   // --- The interface ---
-
   private refresh(): void {
     const doc = this.doc;
     const state: PanelState = {
@@ -648,7 +643,7 @@ export class Editor {
     this.chrome.setComparing(on);
   }
 
-  /** Something slow is loading. Shown on the welcome card, or as a message while editing */
+  /** Something slow is loading. Shown on the welcome card, or as a message while editing. */
   private status(english: string | null): void {
     this.loading = english;
     const text = english && fromEngine(t(), english);
@@ -660,7 +655,7 @@ export class Editor {
   private async more(): Promise<void> {
     const desktop = this.engine.kind === "desktop";
     const editing = this.doc !== null;
-    // On narrow screens the top bar has no room for Redo, so it waits here, for touch too
+    // On narrow screens the top bar has no room for Redo, so it waits here, for touch too.
     const narrow = matchMedia(NARROW).matches;
     const words = t().editor;
     const answer = await this.dialog({
@@ -711,7 +706,7 @@ export class Editor {
    * Switches to the other language in place. The controls that hold words are built again and
    * take the places of the old ones, then get back what they showed: the tool, the compare view,
    * the zoom, the photo's name, the open panel tab and any loading message. The photo, the edits
-   * and their history live outside the controls, so nothing is lost and nothing is asked
+   * and their history live outside the controls, so nothing is lost and nothing is asked.
    */
   private switchLanguage(): void {
     this.lang = other(this.lang);
@@ -740,7 +735,7 @@ export class Editor {
       this.welcome.setNote(t().editor.pythonFailed(this.failure));
     else this.status(this.loading);
     this.refresh();
-    // The More button that opened the switch is gone, so focus goes to the new one
+    // The More button that opened the switch is gone, so focus goes to the new one.
     this.chrome.focus("more");
   }
 
@@ -748,7 +743,7 @@ export class Editor {
     return showDialog(this.app, options);
   }
 
-  /** Runs an engine call and shows its error, if any, as a message */
+  /** Runs an engine call and shows its error, if any, as a message. */
   private async guard(work: () => Promise<void>): Promise<void> {
     try {
       await work();
@@ -758,7 +753,6 @@ export class Editor {
   }
 
   // --- Keyboard, drag and drop ---
-
   private listen(): void {
     window.addEventListener("keydown", (event) => {
       if (this.app.querySelector("dialog[open]")) return;
@@ -792,14 +786,14 @@ export class Editor {
   }
 }
 
-/** The language the editor does not run in */
+/** The language the editor does not run in. */
 const other = (lang: Lang): Lang => (lang === "he" ? "en" : "he");
 
-/** The text of an error of any kind */
+/** The text of an error of any kind. */
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-/** Replaces an object URL with a new one for this blob, freeing the old one */
+/** Replaces an object URL with a new one for this blob, freeing the old one. */
 function swapUrl(old: string | null, blob: Blob): string {
   if (old) URL.revokeObjectURL(old);
   return URL.createObjectURL(blob);

@@ -31,7 +31,7 @@ const PYODIDE_FILES = [
   "pyodide-lock.json",
 ];
 
-// The packages the page loads, by their name in pyodide-lock.json
+// The packages the page loads, by their name in pyodide-lock.json.
 const PACKAGES = { numpy: "numpy", pillow: "pillow", opencv: "opencv-python" };
 
 /** @type {{ version: string }} */
@@ -47,7 +47,7 @@ mkdirSync(`${OUT}/pyodide`, { recursive: true });
 for (const file of PYODIDE_FILES)
   copyFileSync(`${PYODIDE}/${file}`, `${OUT}/pyodide/${file}`);
 
-// Pyodide's JavaScript is copied through the change, and written only when it differs
+// Pyodide's JavaScript is copied through the change, and written only when it differs.
 const loader = lazySharedMemory(
   readFileSync(`${PYODIDE}/pyodide.asm.mjs`, "utf8"),
 );

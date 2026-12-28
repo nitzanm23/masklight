@@ -9,7 +9,7 @@
 type Child = Node | string | null | undefined | false;
 type Props = Record<string, unknown>;
 
-/** Builds an element with attributes, listeners and children, as described above */
+/** Builds an element with attributes, listeners and children, as described above. */
 export function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: Props = {},
@@ -26,7 +26,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-// Outline icons on a 24 pixel grid, drawn with a 1.75 pixel line
+// Outline icons on a 24 pixel grid, drawn with a 1.75 pixel line.
 const PATHS = {
   select: "M6 3.5 18.5 12l-5.6 1.2 3.4 6.1-2.4 1.3-3.4-6.1L6 18.4z",
   rectangle: "M4 6.5h16v11H4z",
@@ -65,7 +65,7 @@ export type IconName = keyof typeof PATHS;
 
 const SVG = "http://www.w3.org/2000/svg";
 
-/** An icon as an SVG element. Icons are decoration, so the label next to them names the action */
+/** An icon as an SVG element. Icons are decoration, so the label next to them names the action. */
 export function icon(name: IconName): SVGSVGElement {
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -77,7 +77,7 @@ export function icon(name: IconName): SVGSVGElement {
   return svg;
 }
 
-/** An SVG element for the canvas overlay */
+/** An SVG element for the canvas overlay. */
 export function s<K extends keyof SVGElementTagNameMap>(
   tag: K,
   attributes: Record<string, string | number | undefined> = {},
@@ -88,7 +88,7 @@ export function s<K extends keyof SVGElementTagNameMap>(
   return element;
 }
 
-/** Whether a key press belongs to a text field or a slider, so shortcuts leave it alone */
+/** Whether a key press belongs to a text field or a slider, so shortcuts leave it alone. */
 export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return (

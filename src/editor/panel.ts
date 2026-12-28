@@ -30,7 +30,7 @@ export interface PanelState {
   doc: MaskDocument | null;
   region: string | null;
   layer: string | null;
-  /** Image URLs of each effect on a corner of the photo */
+  /** Image URLs of each effect on a corner of the photo. */
   thumbnails: Partial<Record<Effect, string>>;
   findingFaces: boolean;
 }
@@ -40,7 +40,7 @@ export interface PanelEvents {
   selectLayer(id: string | null): void;
   findFaces(): void;
   regionShape(id: string, shape: Shape): void;
-  /** live is true while the slider is dragged, and false when it is let go */
+  /** live is true while the slider is dragged, and false when it is let go. */
   regionFeather(id: string, percent: number, live: boolean): void;
   removeRegion(id: string): void;
   addLayer(effect: Effect): void;
@@ -56,6 +56,7 @@ export type PanelTab = "regions" | "layers" | "effects";
 
 const size = (r: Region) => `${Math.round(r.width)} × ${Math.round(r.height)}`;
 
+/** The regions, the layers and the effects to add, rebuilt from the editor's state. */
 export class Panel {
   readonly element: HTMLElement;
   private body: HTMLElement;
@@ -76,12 +77,12 @@ export class Panel {
     this.element.append(this.tabs, this.body);
   }
 
-  /** The tab open on a phone */
+  /** The tab open on a phone. */
   get currentTab(): PanelTab {
     return this.tab;
   }
 
-  /** On a phone the panel shows one block at a time, chosen with the tabs */
+  /** On a phone the panel shows one block at a time, chosen with the tabs. */
   showTab(tab: PanelTab): void {
     this.tab = tab;
     this.element.dataset.tab = tab;
@@ -90,7 +91,7 @@ export class Panel {
   }
 
   render(state: PanelState): void {
-    // Rebuilding replaces the focused button, so focus moves to its replacement afterwards
+    // Rebuilding replaces the focused button, so focus moves to its replacement afterwards.
     const focused = (document.activeElement as HTMLElement | null)?.dataset
       ?.key;
     this.renderTabs(state);
@@ -134,7 +135,6 @@ export class Panel {
   }
 
   // --- Regions ---
-
   private regions(state: PanelState): HTMLElement {
     const doc = state.doc;
     const header = h(
@@ -246,7 +246,6 @@ export class Panel {
   }
 
   // --- Layers ---
-
   private layers(state: PanelState): HTMLElement {
     const doc = state.doc;
     const block = h(
@@ -277,7 +276,7 @@ export class Panel {
     }
     block.append(h("p", { class: "hint small" }, t().panel.order));
     const list = h("ol", { class: "items" });
-    // The document draws layers from the first to the last, so the last is shown on top
+    // The document draws layers from the first to the last, so the last is shown on top.
     const order = [...doc.layers].reverse();
     order.forEach((layer, index) =>
       list.append(
@@ -451,7 +450,6 @@ export class Panel {
   }
 
   // --- Effects ---
-
   private effects(state: PanelState): HTMLElement {
     const full = (state.doc?.layers.length ?? 0) >= MAX_LAYERS;
     return h(
@@ -491,7 +489,6 @@ export class Panel {
   }
 
   // --- Controls ---
-
   private segmented(
     label: string,
     options: {

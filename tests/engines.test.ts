@@ -17,7 +17,7 @@ import {
 import type { Reply, Request } from "../src/editor/engine/protocol";
 import { emptyDocument } from "../src/editor/model";
 
-/** A worker that answers each call with the given function */
+/** A worker that answers each call with the given function. */
 function fakeWorker(
   answer: (request: Request) => Reply,
 ): WorkerLike & { sent: Request[] } {

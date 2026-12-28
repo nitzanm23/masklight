@@ -8,6 +8,7 @@
 
 const LIMIT = 100;
 
+/** Undo and redo over whole documents, with a slider's drag joined into one step. */
 export class History<T> {
   private past: T[] = [];
   private future: T[] = [];
@@ -42,7 +43,7 @@ export class History<T> {
     this.lastKey = key;
   }
 
-  /** Ends the current group, so the next change with the same key is its own step */
+  /** Ends the current group, so the next change with the same key is its own step. */
   seal(): void {
     this.lastKey = null;
   }
@@ -65,7 +66,7 @@ export class History<T> {
     return next;
   }
 
-  /** Starts over from a new document, such as after opening a photo */
+  /** Starts over from a new document, such as after opening a photo. */
   reset(present: T): void {
     this.past = [];
     this.future = [];

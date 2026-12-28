@@ -12,7 +12,7 @@ import { GLUE } from "./glue";
 import type { Reply, Request } from "./protocol";
 
 // The package's source files, bundled as text. The desktop/ folder is left out: it needs a
-// window, which the browser does not have
+// window, which the browser does not have.
 const sources = import.meta.glob<string>("../../../python/src/masklight/*.py", {
   query: "?raw",
   import: "default",
@@ -62,7 +62,7 @@ function readVersions(python: PyodideAPI): Record<string, string> {
   return JSON.parse(found) as Record<string, string>;
 }
 
-/** Installs OpenCV once. Later calls wait for the same install */
+/** Installs OpenCV once. Later calls wait for the same install. */
 function loadOpenCV(python: PyodideAPI) {
   opencv ??= (async () => {
     post({ kind: "status", message: "Loading OpenCV for the face search" });
@@ -77,7 +77,7 @@ function loadOpenCV(python: PyodideAPI) {
   return opencv;
 }
 
-/** Python bytes as a Uint8Array of their own, which can be handed to the page without a copy */
+/** Python bytes as a Uint8Array of their own, which can be handed to the page without a copy. */
 function toBytes(value: unknown): Uint8Array<ArrayBuffer> {
   const proxy = value as { toJs(): Uint8Array; destroy(): void };
   const bytes = proxy.toJs().slice();
@@ -123,7 +123,7 @@ self.onmessage = async (event: MessageEvent<Request>) => {
     }
   } catch (error) {
     // Python errors carry the whole traceback. The editor shows only its last line, which is
-    // the message the engine wrote, such as "This file is not a photo MaskLight can open."
+    // the message the engine wrote, such as "This file is not a photo MaskLight can open.".
     const text = error instanceof Error ? error.message : String(error);
     const lines = text.trim().split("\n");
     const last = lines[lines.length - 1] ?? text;

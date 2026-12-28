@@ -15,9 +15,9 @@ import numpy as np
 from .effects import Image, check_image
 
 # The size the faces are found on and the editor previews, the same as HaarLine's working size,
-# so a photo gives the same faces in the desktop app, the browser and the command line
+# so a photo gives the same faces in the desktop app, the browser and the command line.
 WORKING_SIDE = 1280
-# Larger photos are refused rather than risk running out of memory, in the browser above all
+# Larger photos are refused rather than risk running out of memory, in the browser above all.
 MAX_PIXELS = 40_000_000
 
 Format = Literal["png", "jpeg", "webp"]

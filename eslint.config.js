@@ -15,7 +15,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: ["**/*.{ts,js,mjs}"],
-    // Node globals for tests, scripts, and config files. Browser globals only for the site (src/)
+    // Node globals for tests, scripts, and config files. Browser globals only for the site (src/).
     languageOptions: { globals: globals.node },
     rules: {
       "@typescript-eslint/no-unused-vars": [
@@ -25,7 +25,7 @@ export default tseslint.config(
     },
   },
   { files: ["src/**/*.ts"], languageOptions: { globals: globals.browser } },
-  // The Python worker runs in a Web Worker, not on the page
+  // The Python worker runs in a Web Worker, not on the page.
   {
     files: ["src/editor/engine/worker.ts"],
     languageOptions: { globals: globals.worker },

@@ -19,7 +19,7 @@ export interface DialogAction {
   value: string;
   label: string;
   tone?: "primary" | "danger";
-  /** The label's language, when it differs from the editor's (the language switch) */
+  /** The label's language, when it differs from the editor's (the language switch). */
   lang?: string;
 }
 
@@ -27,11 +27,11 @@ export interface DialogOptions {
   title: string;
   text?: string;
   body?: HTMLElement;
-  /** Radio choices above the buttons, such as the export formats */
+  /** Radio choices above the buttons, such as the export formats. */
   choices?: DialogChoice[];
   chosen?: string;
   actions: DialogAction[];
-  /** A list of commands instead of a question */
+  /** A list of commands instead of a question. */
   menu?: boolean;
 }
 
@@ -127,7 +127,7 @@ export function showDialog(
   });
 }
 
-/** Splits a dialog's answer, "export:webp", into its action and its choice */
+/** Splits a dialog's answer, "export:webp", into its action and its choice. */
 export function readAnswer(answer: string | null): {
   action: string;
   choice: string;

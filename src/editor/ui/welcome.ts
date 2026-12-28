@@ -25,6 +25,7 @@ export interface WelcomeOptions {
   openSample(sample: Sample): void;
 }
 
+/** The welcome card, shown until a photo is open. */
 export class Welcome {
   readonly element: HTMLElement;
   private note: HTMLElement;
@@ -84,7 +85,7 @@ export class Welcome {
     );
   }
 
-  /** A line under the samples, such as "Loading OpenCV for the face search." */
+  /** A line under the samples, such as "Loading OpenCV for the face search.". */
   setNote(text: string | null): void {
     this.note.textContent = text ?? "";
   }

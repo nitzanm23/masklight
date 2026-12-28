@@ -2,8 +2,7 @@
  * MaskLight: messages, the drop target, and dialogs.
  */
 
-/* ---------- Messages and drops ---------- */
-
+/* ========== MESSAGES AND DROPS ========== */
 .toast {
   position: absolute;
   bottom: calc(var(--gap) * 2 + 52px);
@@ -59,8 +58,7 @@
   pointer-events: none;
 }
 
-/* ---------- Dialogs ---------- */
-
+/* ========== DIALOGS ========== */
 dialog {
   width: min(440px, calc(100% - 32px));
   padding: 24px;
@@ -156,7 +154,7 @@ dialog .small {
   background: rgb(255 255 255 / 0.1);
 }
 
-/* The main action of a dialog: the same amber button as everywhere else, with dark text */
+/* The main action of a dialog: the same amber button as everywhere else, with dark text. */
 .dialog-actions button.primary {
   border: 0;
   background: linear-gradient(180deg, var(--light-soft), var(--light));
@@ -225,7 +223,7 @@ kbd {
   font: inherit;
   font-size: var(--size-small);
   white-space: nowrap;
-  /* Keys such as "+, -" keep their order inside Hebrew text */
+  /* Keys such as "+, -" keep their order inside Hebrew text. */
   direction: ltr;
   unicode-bidi: isolate;
 }

@@ -16,21 +16,22 @@ export type ChromeCommand = Command | "more";
 
 export interface ChromeOptions {
   kind: "desktop" | "browser";
-  /** The site's base path, for the logo files */
+  /** The site's base path, for the logo files. */
   base: string;
-  /** The product page, which the web app links back to */
+  /** The product page, which the web app links back to. */
   site: string;
   mac: boolean;
   run(command: ChromeCommand): void;
 }
 
-/** The tools, each named by its tool in t().chrome */
+/** The tools, each named by its tool in t().chrome. */
 const TOOLS: { tool: Tool; iconName: IconName; key: string }[] = [
   { tool: "select", iconName: "select", key: "V" },
   { tool: "rectangle", iconName: "rectangle", key: "R" },
   { tool: "ellipse", iconName: "ellipse", key: "E" },
 ];
 
+/** The top bar, the tool rail and the view bar, which send commands to the editor. */
 export class Chrome {
   readonly topBar: HTMLElement;
   readonly tools: HTMLElement;
@@ -49,12 +50,12 @@ export class Chrome {
     this.viewBar = this.buildViewBar();
   }
 
-  /** Moves the focus to a button by its command name */
+  /** Moves the focus to a button by its command name. */
   focus(name: string): void {
     this.buttons.get(name)?.focus();
   }
 
-  /** Turns a button on or off by its command name */
+  /** Turns a button on or off by its command name. */
   enable(name: string, on: boolean): void {
     const button = this.buttons.get(name);
     if (button) button.disabled = !on;
@@ -100,7 +101,6 @@ export class Chrome {
   }
 
   // --- Building ---
-
   private keys(mac: string, other: string): string {
     return this.options.mac ? mac : other;
   }
@@ -127,7 +127,7 @@ export class Chrome {
     return button;
   }
 
-  /** A button with its word beside the icon. Narrow screens hide the word, not the name */
+  /** A button with its word beside the icon. Narrow screens hide the word, not the name. */
   private labelled(
     name: ChromeCommand,
     label: string,
@@ -166,7 +166,7 @@ export class Chrome {
         height: 40,
       }),
     );
-    // The desktop app has no website behind it, so its logo is not a link
+    // The desktop app has no website behind it, so its logo is not a link.
     const brand =
       kind === "browser"
         ? h(
@@ -251,7 +251,7 @@ export class Chrome {
   }
 
   private buildViewBar(): HTMLElement {
-    // One button, two jobs: it reads the zoom when pressed (setZoom keeps it up to date)
+    // One button, two jobs: it reads the zoom when pressed (setZoom keeps it up to date).
     const fit = h(
       "button",
       {

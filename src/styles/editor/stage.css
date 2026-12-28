@@ -3,8 +3,7 @@
  * after seam.
  */
 
-/* ---------- Stage ---------- */
-
+/* ========== STAGE ========== */
 .stage {
   position: absolute;
   inset: 0;
@@ -15,7 +14,7 @@
   inset: 0;
 }
 
-/* The photo's colors, blurred far past recognition, glowing behind the glass */
+/* The photo's colors, blurred far past recognition, glowing behind the glass. */
 .glow {
   position: absolute;
   inset: -12%;
@@ -44,7 +43,7 @@
   scrollbar-color: rgb(255 255 255 / 0.25) transparent;
 }
 
-/* The photo has no reading direction: regions and the seam count from its left edge */
+/* The photo has no reading direction: regions and the seam count from its left edge. */
 .frame {
   direction: ltr;
   position: relative;
@@ -78,7 +77,7 @@
   display: block;
 }
 
-/* A line of light runs along the top of the photo while a preview takes a moment */
+/* A line of light runs along the top of the photo while a preview takes a moment. */
 .working .frame::before {
   content: "";
   position: absolute;
@@ -101,8 +100,7 @@
   }
 }
 
-/* ---------- Regions ---------- */
-
+/* ========== REGIONS ========== */
 .overlay {
   position: absolute;
   inset: 0;
@@ -177,7 +175,7 @@
   stroke-dasharray: 5 4;
 }
 
-/* New faces arrive with their outline drawn once around them */
+/* New faces arrive with their outline drawn once around them. */
 .region.reveal .edge {
   stroke-dasharray: 1;
   animation: reveal 900ms var(--ease) both;
@@ -193,8 +191,7 @@
   }
 }
 
-/* ---------- Before and after ---------- */
-
+/* ========== BEFORE AND AFTER ========== */
 .seam {
   position: absolute;
   top: 0;

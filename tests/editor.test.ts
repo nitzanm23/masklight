@@ -12,7 +12,7 @@ import { applyLanguage, type Lang } from "../src/i18n";
 import type { Engine, Opened } from "../src/editor/engine/types";
 import type { MaskDocument, Region } from "../src/editor/model";
 
-// happy-dom has no ResizeObserver or object URLs for blobs
+// happy-dom has no ResizeObserver or object URLs for blobs.
 vi.stubGlobal(
   "ResizeObserver",
   class {
@@ -130,7 +130,7 @@ describe("the editor", () => {
     expect($$(".region")).toHaveLength(1);
     expect($('[data-key="region:r1"]').textContent).toContain("Region 1");
     expect(previews.at(-1)?.regions).toHaveLength(1);
-    // The search was part of opening, so there is nothing to undo and nothing unsaved
+    // The search was part of opening, so there is nothing to undo and nothing unsaved.
     expect($<HTMLButtonElement>(".bar-button.undo").disabled).toBe(true);
     expect(app().classList.contains("unsaved")).toBe(false);
   });
@@ -253,7 +253,7 @@ describe("the controls", () => {
     expect($<HTMLAnchorElement>(".about-credit a").href).toBe(
       "https://nm-dev.com/",
     );
-    // The dialog opens on its Close button, not on the first link
+    // The dialog opens on its Close button, not on the first link.
     expect($('dialog button[value="close"]').hasAttribute("autofocus")).toBe(
       true,
     );
@@ -318,7 +318,7 @@ describe("the editor in Hebrew", () => {
     expect($('[data-key="add:grayscale"]').textContent).toBe("שחור־לבן");
     $<HTMLButtonElement>('[data-key="add:brightness"]').click();
     await flush();
-    // A negative amount keeps its sign before the number inside Hebrew text
+    // A negative amount keeps its sign before the number inside Hebrew text.
     expect($(".layer .meta").textContent).toBe(
       "\u206635\u2069, מחוץ לאזור אחד",
     );
@@ -337,7 +337,7 @@ describe("the editor in Hebrew", () => {
     item.click();
     await flush(2);
 
-    // No question about unsaved edits: nothing is lost
+    // No question about unsaved edits: nothing is lost.
     expect($("dialog[open]")).toBeNull();
     expect(setLanguage).toHaveBeenCalledWith("he");
     expect(document.documentElement.dir).toBe("rtl");
@@ -350,7 +350,7 @@ describe("the editor in Hebrew", () => {
     expect(document.activeElement).toBe($(".bar-button.more"));
     expect(app().classList.contains("unsaved")).toBe(true);
 
-    // The history came along: undo removes the layer added before the switch
+    // The history came along: undo removes the layer added before the switch.
     press("z", { ctrlKey: true });
     await flush();
     expect(previews.at(-1)?.layers).toHaveLength(0);

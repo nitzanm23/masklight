@@ -19,13 +19,13 @@ export interface Box {
   height: number;
 }
 
-/** The eight resize handles, by compass direction, and the body of the region for moving */
+/** The eight resize handles, by compass direction, and the body of the region for moving. */
 export type Handle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
 export type Grip = Handle | "move";
 
 export const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
-/** Where a handle sits on a box */
+/** Where a handle sits on a box. */
 export function handlePoint(box: Box, handle: Handle): Point {
   const left = box.x;
   const right = box.x + box.width;
@@ -46,7 +46,7 @@ export function handlePoint(box: Box, handle: Handle): Point {
   return { x, y };
 }
 
-/** Whether a point is on the region's shape, with some slack around the edge */
+/** Whether a point is on the region's shape, with some slack around the edge. */
 export function contains(region: Region, point: Point, slack = 0): boolean {
   const { x, y, width, height } = region;
   if (region.shape === "rectangle")
@@ -63,7 +63,7 @@ export function contains(region: Region, point: Point, slack = 0): boolean {
   return dx * dx + dy * dy <= 1;
 }
 
-/** The region under a point. The last one in the list is drawn on top, so it wins */
+/** The region under a point. The last one in the list is drawn on top, so it wins. */
 export function regionAt(
   regions: Region[],
   point: Point,
@@ -76,7 +76,7 @@ export function regionAt(
   return null;
 }
 
-/** The handle of a box under a point, within reach pixels */
+/** The handle of a box under a point, within reach pixels. */
 export function handleAt(box: Box, point: Point, reach: number): Handle | null {
   for (const handle of HANDLES) {
     const spot = handlePoint(box, handle);
@@ -89,7 +89,7 @@ export function handleAt(box: Box, point: Point, reach: number): Handle | null {
   return null;
 }
 
-/** The box a drag from a to b draws. With square, the shorter side grows to match */
+/** The box a drag from a to b draws. With square, the shorter side grows to match. */
 export function boxFromDrag(a: Point, b: Point, square = false): Box {
   let width = Math.abs(b.x - a.x);
   let height = Math.abs(b.y - a.y);
@@ -119,14 +119,14 @@ export function dragBox(start: Box, grip: Grip, dx: number, dy: number): Box {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
-/** Keeps a box's center on the photo, so a region can never be lost off the edge */
+/** Keeps a box's center on the photo, so a region can never be lost off the edge. */
 export function keepOnPhoto(box: Box, width: number, height: number): Box {
   const x = Math.min(Math.max(box.x, -box.width / 2), width - box.width / 2);
   const y = Math.min(Math.max(box.y, -box.height / 2), height - box.height / 2);
   return { ...box, x, y };
 }
 
-/** The scale that fits the photo in a frame with a margin on every side, never above 1 */
+/** The scale that fits the photo in a frame with a margin on every side, never above 1. */
 export function fitScale(
   photo: { width: number; height: number },
   frame: { width: number; height: number },
@@ -137,12 +137,12 @@ export function fitScale(
   return Math.min(width / photo.width, height / photo.height, 1);
 }
 
-/** The zoom steps the zoom buttons move between, as a share of the photo's size */
+/** The zoom steps the zoom buttons move between, as a share of the photo's size. */
 export const ZOOM_STEPS = [
   0.05, 0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.5, 2, 3, 4,
 ];
 
-/** The next zoom step above or below a zoom level that may sit between steps */
+/** The next zoom step above or below a zoom level that may sit between steps. */
 export function stepZoom(current: number, direction: 1 | -1): number {
   if (direction > 0)
     return ZOOM_STEPS.find((step) => step > current + 1e-6) ?? current;
@@ -151,10 +151,10 @@ export function stepZoom(current: number, direction: 1 | -1): number {
   );
 }
 
-/** Rounds to tenths of a pixel, the precision the document keeps */
+/** Rounds to tenths of a pixel, the precision the document keeps. */
 export const tenth = (value: number) => Math.round(value * 10) / 10;
 
-/** A box with every measure rounded to tenths */
+/** A box with every measure rounded to tenths. */
 export const roundBox = (box: Box): Box => ({
   x: tenth(box.x),
   y: tenth(box.y),

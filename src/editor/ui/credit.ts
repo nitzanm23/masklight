@@ -11,7 +11,7 @@ import { h } from "../dom";
 
 const SVG = "http://www.w3.org/2000/svg";
 
-/** The </> mark of NM Dev, drawn like the footer's */
+/** The </> mark of NM Dev, drawn like the footer's. */
 function mark(): SVGSVGElement {
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -24,7 +24,7 @@ function mark(): SVGSVGElement {
   return svg;
 }
 
-/** The credit lines, in a footer element with this class */
+/** The credit lines, in a footer element with this class. */
 export function credit(
   className: string,
   year = new Date().getFullYear(),

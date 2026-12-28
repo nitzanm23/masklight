@@ -38,25 +38,25 @@ export type Tool = "select" | Shape;
 
 export interface StageEvents {
   select(id: string | null): void;
-  /** A region moved or resized. Called on every pointer move of the drag */
+  /** A region moved or resized. Called on every pointer move of the drag. */
   reshape(id: string, box: Box): void;
-  /** A move or resize ended */
+  /** A move or resize ended. */
   settle(): void;
-  /** A new region was drawn with the rectangle or ellipse tool */
+  /** A new region was drawn with the rectangle or ellipse tool. */
   draw(shape: Shape, box: Box): void;
-  /** The zoom changed, as a share of the photo's size */
+  /** The zoom changed, as a share of the photo's size. */
   zoomed(scale: number, fitted: boolean): void;
 }
 
-// Room around the photo when it fits the stage, in screen pixels
+// Room around the photo when it fits the stage, in screen pixels.
 const MARGIN = 28;
-// How far from a handle a pointer still grabs it, in screen pixels
+// How far from a handle a pointer still grabs it, in screen pixels.
 const REACH = 9;
 
 interface Drag {
   kind: "grip" | "draw" | "pan" | "seam";
   start: Point;
-  /** The pointer's start position on screen, for panning */
+  /** The pointer's start position on screen, for panning. */
   screen: Point;
   grip?: Grip;
   id?: string;
@@ -65,6 +65,7 @@ interface Drag {
   moved: boolean;
 }
 
+/** The photo, its regions, the drawing tools and the before and after seam. */
 export class Stage {
   readonly element: HTMLElement;
   private scroller: HTMLElement;
@@ -78,10 +79,10 @@ export class Stage {
   private doc: MaskDocument | null = null;
   private selected: string | null = null;
   private currentTool: Tool = "select";
-  /** Null while the photo fits the stage */
+  /** Null while the photo fits the stage. */
   private zoom: number | null = null;
   private comparing = false;
-  /** Where the compare seam is, from 0 (left) to 1 (right) */
+  /** Where the compare seam is, from 0 (left) to 1 (right). */
   private split = 0.5;
   private drag: Drag | null = null;
   private sketch: SVGElement | null = null;
@@ -131,8 +132,7 @@ export class Stage {
   }
 
   // --- What the editor tells the stage ---
-
-  /** A new photo and its document: sets the overlay's pixel grid and fits the photo */
+  /** A new photo and its document: sets the overlay's pixel grid and fits the photo. */
   setPhoto(name: string, doc: MaskDocument): void {
     this.doc = doc;
     this.selected = null;
@@ -144,7 +144,7 @@ export class Stage {
     this.layout();
   }
 
-  /** Shows a new preview. The glow behind the stage uses it too, so it follows the colors */
+  /** Shows a new preview. The glow behind the stage uses it too, so it follows the colors. */
   showPreview(url: string): void {
     this.photo.src = url;
     this.glow.src = url;
@@ -160,7 +160,7 @@ export class Stage {
     this.drawRegions();
   }
 
-  /** Plays the outline sweep on these regions the next time they are drawn */
+  /** Plays the outline sweep on these regions the next time they are drawn. */
   revealRegions(ids: string[]): void {
     for (const id of ids) this.reveal.add(id);
     this.drawRegions();
@@ -185,12 +185,12 @@ export class Stage {
     return this.currentTool;
   }
 
-  /** Whether the photo fits the window, rather than a zoom of its own */
+  /** Whether the photo fits the window, rather than a zoom of its own. */
   get fitted(): boolean {
     return this.zoom === null;
   }
 
-  /** Writes the stage's own words again, after the language changed */
+  /** Writes the stage's own words again, after the language changed. */
   relabel(name: string): void {
     this.seam.setAttribute("aria-label", t().stage.compare);
     if (this.doc) this.photo.alt = t().stage.photo(name);
@@ -201,7 +201,7 @@ export class Stage {
     this.setZoom(stepZoom(this.scale, direction));
   }
 
-  /** Zooms to a share of the photo's size, keeping the point under the pointer in place */
+  /** Zooms to a share of the photo's size, keeping the point under the pointer in place. */
   setZoom(zoom: number, around?: { clientX: number; clientY: number }): void {
     if (!this.doc) return;
     const before = this.scale;
@@ -227,7 +227,7 @@ export class Stage {
     this.layout();
   }
 
-  /** Screen pixels per photo pixel */
+  /** Screen pixels per photo pixel. */
   get scale(): number {
     if (!this.doc) return 1;
     return (
@@ -237,7 +237,6 @@ export class Stage {
   }
 
   // --- Layout and drawing ---
-
   private layout(): void {
     if (!this.doc) return;
     const scale = this.scale;
@@ -251,7 +250,7 @@ export class Stage {
     const doc = this.doc;
     this.overlay.replaceChildren();
     if (!doc) return;
-    // Handles and lines keep their screen size at any zoom
+    // Handles and lines keep their screen size at any zoom.
     const unit = 1 / this.scale;
     this.overlay.style.setProperty("--unit", String(unit));
     for (const region of doc.regions) {
@@ -261,7 +260,7 @@ export class Stage {
         "data-id": region.id,
       });
       group.append(this.shape(region, region, "edge"));
-      // The inner line shows where the soft edge reaches full strength
+      // The inner line shows where the soft edge reaches full strength.
       const inset = Math.min(
         region.feather,
         region.width / 2 - unit,
@@ -310,7 +309,7 @@ export class Stage {
   }
 
   private shape(region: Region, box: Box, className: string): SVGElement {
-    // The outer edge measures its length as 1, so the reveal can sweep it from 0 to 1
+    // The outer edge measures its length as 1, so the reveal can sweep it from 0 to 1.
     const pathLength = className === "edge" ? 1 : undefined;
     if (region.shape === "rectangle")
       return s("rect", { class: className, ...box, pathLength });
@@ -325,8 +324,7 @@ export class Stage {
   }
 
   // --- Pointer ---
-
-  /** A pointer position in photo pixels */
+  /** A pointer position in photo pixels. */
   private point(event: PointerEvent | MouseEvent): Point {
     const rect = this.overlay.getBoundingClientRect();
     const scale = rect.width / (this.doc?.width ?? 1);
@@ -375,7 +373,7 @@ export class Stage {
       };
       return;
     }
-    // An empty spot: pans a zoomed photo, and clears the selection if the pointer does not move
+    // An empty spot: pans a zoomed photo, and clears the selection if the pointer does not move.
     this.drag = {
       kind: "pan",
       start: point,
@@ -445,7 +443,7 @@ export class Stage {
     this.drawRegions();
   }
 
-  /** Shows the right cursor for what a press would do here */
+  /** Shows the right cursor for what a press would do here. */
   private hover(event: PointerEvent): void {
     if (!this.doc) return;
     const point = this.point(event);
@@ -459,7 +457,7 @@ export class Stage {
     this.overlay.style.cursor = cursor;
   }
 
-  /** Ctrl and the wheel zoom, which is also what a trackpad pinch sends */
+  /** Ctrl and the wheel zoom, which is also what a trackpad pinch sends. */
   private wheel(event: WheelEvent): void {
     if (!event.ctrlKey || !this.doc) return;
     event.preventDefault();
@@ -471,7 +469,6 @@ export class Stage {
   }
 
   // --- Before and after ---
-
   private updateSeam(): void {
     const percent = Math.round(this.split * 100);
     this.before.style.clipPath = `inset(0 ${100 - percent}% 0 0)`;

@@ -17,10 +17,10 @@ dependencies = ["numpy>=1.26"]
 # Reading and writing image files and finding faces. OpenCV 5 no longer has CascadeClassifier, so
 # detection stays on OpenCV 4.
 full = ["opencv-python-headless>=4.10,<5", "pillow>=10.4"]
-# The desktop window
+# The desktop window.
 desktop = ["masklight[full]", "pywebview>=6.2"]
 dev = ["masklight[full]", "pytest>=8", "ruff>=0.12", "mypy>=1.15"]
-# The installers for macOS and Windows
+# The installers for macOS and Windows.
 build = ["masklight[desktop]", "pyinstaller>=6.16"]
 
 [project.scripts]
@@ -49,7 +49,7 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 
-# The tests' shared helpers.py sits beside them, so it sorts as a local import
+# The tests' shared helpers.py sits beside them, so it sorts as a local import.
 [tool.ruff.lint.isort]
 known-local-folder = ["helpers"]
 
@@ -58,7 +58,7 @@ strict = true
 python_version = "3.12"
 files = ["src", "tests"]
 
-# OpenCV, Pillow and pywebview ship without complete type information
+# OpenCV, Pillow and pywebview ship without complete type information.
 [[tool.mypy.overrides]]
 module = ["cv2", "cv2.*", "webview", "webview.*", "AppKit", "Foundation"]
 ignore_missing_imports = true

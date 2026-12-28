@@ -26,7 +26,7 @@ from masklight.session import Session
 ROOT = Path(__file__).resolve().parent.parent
 THUMB_SIDE = 160
 
-# id, file in samples/, and its label in the editor
+# id, file in samples/, and its label in the editor.
 SAMPLES = [
     ("person", "person.jpg", "Portrait"),
     ("astronaut", "astronaut.jpg", "Astronaut"),

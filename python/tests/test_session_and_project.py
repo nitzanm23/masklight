@@ -37,7 +37,7 @@ def test_the_portrait_has_one_face_in_pixels_of_the_original(session: Session) -
     assert face["id"] == "r1" and face["shape"] == "ellipse"
     assert session.photo is not None
     width = session.photo.image.shape[1]
-    # The face is near the middle of the photo, measured on the full size and not the working copy
+    # The face is near the middle of the photo, measured on the full size and not the working copy.
     assert 0.3 * width < face["x"] + face["width"] / 2 < 0.7 * width
 
 

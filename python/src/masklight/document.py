@@ -21,7 +21,7 @@ from .regions import AREAS, SHAPES, Area, Region, Shape
 FORMAT = "masklight"
 VERSION = 1
 
-# Enough for any real edit, and a limit on what a damaged or hostile file can ask for
+# Enough for any real edit, and a limit on what a damaged or hostile file can ask for.
 MAX_REGIONS = 64
 MAX_LAYERS = 32
 MAX_SIDE = 20_000

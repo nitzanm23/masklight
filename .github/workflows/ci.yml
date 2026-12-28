@@ -1,7 +1,7 @@
-# CI/CD for MaskLight
+# CI/CD for MaskLight.
 #
 # On every push to main:  Python + site checks  ->  package dist/  ->  deploy to GitHub Pages
-# On every pull request:  the same checks only (nothing is published)
+# On every pull request:  the same checks only (nothing is published).
 #
 # The desktop installers are built by release.yml, on a version tag.
 # One-time setup in the repository: Settings -> Pages -> Source: "GitHub Actions".
@@ -30,7 +30,7 @@ env:
   DEPLOY_BASE: /masklight/
 
 jobs:
-  # The package on the oldest and newest Python it supports
+  # The package on the oldest and newest Python it supports.
   python:
     name: Check the Python package
     runs-on: ubuntu-latest
@@ -63,7 +63,7 @@ jobs:
       - name: Run the tests
         run: pytest
 
-      # The editor's list of sample photos must match the photos in samples/
+      # The editor's list of sample photos must match the photos in samples/.
       - name: Check the editor's sample list is up to date
         if: matrix.python-version == '3.14'
         working-directory: .
@@ -95,7 +95,7 @@ jobs:
       - name: Build the website
         run: npm run build
 
-      # The editor as the desktop app ships it, without Pyodide. release.yml packs this build
+      # The editor as the desktop app ships it, without Pyodide. release.yml packs this build.
       - name: Build the desktop editor
         run: npm run build:desktop
 

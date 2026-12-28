@@ -10,7 +10,7 @@ import type { Effect, MaskDocument, Region } from "../model";
 import type { Call, Reply, Request, Value } from "./protocol";
 import type { Engine, ExportFormat, Opened, Saved, Versions } from "./types";
 
-/** The part of Worker the engine uses, so tests can pass a fake one */
+/** The part of Worker the engine uses, so tests can pass a fake one. */
 export interface WorkerLike {
   postMessage(message: Request, transfer: Transferable[]): void;
   onmessage: ((event: MessageEvent<Reply>) => void) | null;
@@ -24,6 +24,7 @@ interface Pending {
 const jpeg = (bytes: Value) =>
   new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "image/jpeg" });
 
+/** The web app's engine: Python in a Web Worker, one call at a time. */
 export class BrowserEngine implements Engine {
   readonly kind = "browser";
   readonly ready: Promise<Versions>;
@@ -115,7 +116,7 @@ export class BrowserEngine implements Engine {
   }
 }
 
-/** Starts Python in a Web Worker, and the engine that talks to it */
+/** Starts Python in a Web Worker, and the engine that talks to it. */
 export const startBrowserEngine = () =>
   new BrowserEngine(
     new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),

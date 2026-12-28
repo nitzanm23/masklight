@@ -27,11 +27,11 @@ from .project import read_project, write_project
 from .render import render
 
 # The previews travel to the editor as JPEG, which encodes several times faster than PNG at
-# this size and looks the same on screen
+# this size and looks the same on screen.
 PREVIEW_QUALITY = 90
 THUMBNAIL_SIDE = 160
 
-# The libraries the About panel lists, by the module that holds each version
+# The libraries the About panel lists, by the module that holds each version.
 LIBRARIES = {"numpy": "numpy", "pillow": "PIL", "opencv": "cv2"}
 
 
@@ -93,7 +93,6 @@ class Session:
         return self.photo
 
     # --- Opening ---
-
     def open_photo(self, name: str, data: bytes) -> dict[str, Any]:
         """Open a photo from the bytes of its file. Returns its name and size."""
         return self._set_photo(name, data, decode(data)).info()
@@ -105,7 +104,6 @@ class Session:
         return {**photo.info(), "document": document_to_json(project.document)}
 
     # --- Editing ---
-
     def find_faces(self, first_id: int = 1) -> list[dict[str, Any]]:
         """Find the faces on the working copy, as regions in pixels of the original photo."""
         photo = self._require()
@@ -132,7 +130,7 @@ class Session:
         side = min(height, width)
         top, left = (height - side) // 2, (width - side) // 2
         square = resize(photo.working[top : top + side, left : left + side], THUMBNAIL_SIDE)
-        # Thumbnail pixels per pixel of the original photo, to scale blur and pixelate
+        # Thumbnail pixels per pixel of the original photo, to scale blur and pixelate.
         factor = square.shape[1] / side / photo.scale
         result: dict[str, bytes] = {}
         for effect in EFFECTS:
@@ -142,7 +140,6 @@ class Session:
         return result
 
     # --- Saving ---
-
     def export(self, document: object, fmt: Format = "png") -> bytes:
         """The full-size photo with every edit, as a PNG, JPEG or WebP file."""
         photo = self._require()

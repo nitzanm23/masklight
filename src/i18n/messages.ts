@@ -15,15 +15,15 @@ import type { Lang } from "./lang";
 export type { Lang };
 
 export interface Messages {
-  /** The other language, written in itself, for the switch in More */
+  /** The other language, written in itself, for the switch in More. */
   otherLanguage: string;
-  /** An amount with its unit, such as "16 px", "80%" or "-35" */
+  /** An amount with its unit, such as "16 px", "80%" or "-35". */
   amount(value: number, unit: "px" | "%" | ""): string;
   effects: Record<Effect, string>;
   areas: Record<Area, string>;
   shapes: Record<Shape, string>;
   region(number: number): string;
-  /** A layer's amount and where it works, such as "16 px, outside 2 regions" */
+  /** A layer's amount and where it works, such as "16 px, outside 2 regions". */
   layerMeta(amount: string, area: Area, regions: number): string;
   samples: Record<string, string>;
   chrome: {
@@ -149,9 +149,9 @@ export interface Messages {
     aboutBrowser: string;
     close: string;
   };
-  /** The engine's English errors and notes a person can meet, in this language */
+  /** The engine's English errors and notes a person can meet, in this language. */
   engine: Record<string, string>;
-  /** The same for messages with a name in them, such as a folder */
+  /** The same for messages with a name in them, such as a folder. */
   enginePatterns: [RegExp, (...parts: string[]) => string][];
 }
 
@@ -338,10 +338,10 @@ export const en: Messages = {
 
 const h = numberIn("he");
 
-/** Keeps a number with its unit or sign in order inside Hebrew text, such as "-35" or "16 px" */
+/** Keeps a number with its unit or sign in order inside Hebrew text, such as "-35" or "16 px". */
 const ltr = (text: string) => `\u2066${text}\u2069`;
 
-/** Hebrew addresses the reader in the plural, which is the usual gender neutral form */
+/** Hebrew addresses the reader in the plural, which is the usual gender neutral form. */
 export const he: Messages = {
   otherLanguage: "English",
   amount: (value, unit) => ltr(en.amount(value, unit)),
@@ -543,7 +543,7 @@ export const he: Messages = {
 
 export const MESSAGES: Record<Lang, Messages> = { en, he };
 
-/** An English message from the engine, in the language of these messages when it is known */
+/** An English message from the engine, in the language of these messages when it is known. */
 export function fromEngine(messages: Messages, text: string): string {
   const known = messages.engine[text];
   if (known) return known;

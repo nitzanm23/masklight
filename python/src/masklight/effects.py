@@ -33,7 +33,7 @@ class Setting:
     high: int
     default: int
     unit: str
-    # True when the amount is a distance in pixels, which the renderer scales with the image
+    # True when the amount is a distance in pixels, which the renderer scales with the image.
     spatial: bool = False
 
 
@@ -50,7 +50,7 @@ SETTINGS: dict[Effect, Setting] = {
 
 EFFECTS: tuple[Effect, ...] = tuple(SETTINGS)
 
-# How much each channel adds to the brightness people see (ITU-R BT.601, as in most editors)
+# How much each channel adds to the brightness people see (ITU-R BT.601, as in most editors).
 LUMA = np.array([0.299, 0.587, 0.114], dtype=np.float32)
 
 
@@ -142,7 +142,7 @@ def grayscale(image: Image, amount: int) -> Image:
     return to_bytes(pixels + (gray - pixels) * mix)
 
 
-# The classic sepia matrix: each output channel is a weighted sum of red, green and blue
+# The classic sepia matrix: each output channel is a weighted sum of red, green and blue.
 SEPIA = np.array(
     [[0.393, 0.769, 0.189], [0.349, 0.686, 0.168], [0.272, 0.534, 0.131]], dtype=np.float32
 )

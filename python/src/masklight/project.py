@@ -23,7 +23,7 @@ from .images import decode
 KIND = "masklight-project"
 VERSION = 1
 MANIFEST = "manifest.json"
-# The photo is limited to 40 megapixels, which no reasonable file stretches past this
+# The photo is limited to 40 megapixels, which no reasonable file stretches past this.
 MAX_ENTRY = 150_000_000
 PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp")
 
@@ -58,7 +58,7 @@ def write_project(name: str, photo: bytes, document: Document) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr(MANIFEST, json.dumps(manifest, indent=2), zipfile.ZIP_DEFLATED)
-        # Photos are compressed already, so they are stored as they are
+        # Photos are compressed already, so they are stored as they are.
         archive.writestr(entry, photo, zipfile.ZIP_STORED)
     return buffer.getvalue()
 

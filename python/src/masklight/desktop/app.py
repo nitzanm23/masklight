@@ -23,7 +23,7 @@ from .. import __version__
 from .api import DesktopApi
 
 UI = Path(__file__).parent / "ui"
-# The app icon, for the Dock when MaskLight runs from the source, and for Linux windows
+# The app icon, for the Dock when MaskLight runs from the source, and for Linux windows.
 ICON = Path(__file__).parent / "icon.png"
 
 
@@ -46,7 +46,7 @@ class WindowDialogs:
     def _ask(self, kind: Any, **options: Any) -> Path | None:
         chosen = self.window.create_file_dialog(kind, **options)
         # Open and folder dialogs return a list of paths, while some systems return the save
-        # dialog's path as plain text
+        # dialog's path as plain text.
         if not chosen:
             return None
         return Path(chosen if isinstance(chosen, str) else chosen[0])
@@ -92,7 +92,7 @@ def brand_macos() -> bool:
         from Foundation import NSBundle
     except ImportError:
         return False
-    # The menu bar reads the name when the application starts, so it is set first
+    # The menu bar reads the name when the application starts, so it is set first.
     info = NSBundle.mainBundle().infoDictionary()
     if info is not None:
         info["CFBundleName"] = "MaskLight"
@@ -110,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--self-test", action="store_true", help="check the app, then exit")
     parser.add_argument("--debug", action="store_true", help="open the web inspector")
     parser.add_argument("--ui", help="load the editor from this address, such as a dev server")
-    # macOS passes -psn_... when an app is opened from Finder, which argparse would reject
+    # macOS passes -psn_... when an app is opened from Finder, which argparse would reject.
     args, _ = parser.parse_known_args(argv)
 
     if args.self_test:
@@ -137,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         min_size=(960, 640),
         background_color="#0b0d12",
     )
-    # The icon here is for Linux. macOS and Windows take theirs from the app or brand_macos()
+    # The icon here is for Linux. macOS and Windows take theirs from the app or brand_macos().
     webview.start(debug=args.debug, http_server=True, icon=str(ICON))
     return 0
 

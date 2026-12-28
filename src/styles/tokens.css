@@ -7,7 +7,7 @@
  */
 
 :root {
-  /* Surfaces */
+  /* ========== SURFACES ========== */
   --ink: #0b0d12;
   --ink-raised: #131722;
   --glass: rgb(24 28 40 / 0.56);
@@ -17,12 +17,12 @@
   --line-strong: rgb(255 255 255 / 0.2);
   --rim: rgb(255 255 255 / 0.2);
 
-  /* Text */
+  /* ========== TEXT ========== */
   --text: #f4f1ea;
   --muted: #a9afbd;
   --faint: #737a8a;
 
-  /* Light, ice and warnings */
+  /* ========== LIGHT, ICE AND WARNINGS ========== */
   --light: #ffb547;
   --light-soft: #ffd38a;
   --light-ink: #2b1a03;
@@ -30,8 +30,9 @@
   --ice: #9fb4ff;
   --danger: #ff8f80;
 
-  /* Type: one family, set in steps of the classic scale */
-  /* Hebrew letters come from Heebo, which follows Geist and loads only where Hebrew shows */
+  /* ========== TYPE ========== */
+  /* One family, set in steps of the classic scale. */
+  /* Hebrew letters come from Heebo, which follows Geist and loads only where Hebrew shows. */
   --font:
     "Geist Variable", "Heebo Variable", ui-sans-serif, system-ui, sans-serif;
   --size-small: 0.8125rem;
@@ -39,7 +40,7 @@
   --size-lead: 1rem;
   --size-title: 1.5rem;
 
-  /* Shape and depth */
+  /* ========== SHAPE AND DEPTH ========== */
   --radius-panel: 22px;
   --radius-item: 14px;
   --radius-control: 11px;

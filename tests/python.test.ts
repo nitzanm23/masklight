@@ -17,7 +17,7 @@ import { SETTINGS, type MaskDocument, type Region } from "../src/editor/model";
 let python: PyodideAPI;
 const portrait = new Uint8Array(readFileSync("samples/person.jpg"));
 
-/** Calls a glue function the way the worker does */
+/** Calls a glue function the way the worker does. */
 const call = (name: string, ...args: unknown[]) =>
   python.globals.get(name)(...args);
 
@@ -59,7 +59,7 @@ beforeAll(async () => {
       readFileSync(`python/src/masklight/${name}`, "utf8"),
     );
   python.runPython(GLUE);
-  // Loaded later, the way the worker loads it for the first face search
+  // Loaded later, the way the worker loads it for the first face search.
   python.globals.set(
     "opencv_wheel",
     resolve("public/python", runtime.opencv as string),

@@ -7,6 +7,7 @@
  * colors up.
  */
 
+/* ========== WINDOW ========== */
 .app {
   --gap: 12px;
   --bar: 56px;
@@ -25,8 +26,7 @@
     var(--ink);
 }
 
-/* ---------- Top bar ---------- */
-
+/* ========== TOP BAR ========== */
 .topbar {
   position: absolute;
   top: var(--gap);
@@ -74,7 +74,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A small light next to the name while there are unsaved edits */
+/* A small light next to the name while there are unsaved edits. */
 .unsaved .doc-title .name::after {
   content: "";
   display: inline-block;
@@ -86,7 +86,7 @@
   vertical-align: 2px;
 }
 
-/* Undo turns back against the reading direction, so its arrows mirror right to left */
+/* Undo turns back against the reading direction, so its arrows mirror right to left. */
 :dir(rtl) :is(.bar-button.undo, .bar-button.redo) svg {
   transform: scaleX(-1);
 }
@@ -150,8 +150,7 @@
   background: var(--line-strong);
 }
 
-/* ---------- Tools ---------- */
-
+/* ========== TOOLS ========== */
 .tools {
   position: absolute;
   top: calc(var(--gap) * 2 + var(--bar));
@@ -193,8 +192,7 @@
   box-shadow: inset 0 0 0 1px rgb(255 181 71 / 0.4);
 }
 
-/* ---------- View bar ---------- */
-
+/* ========== VIEW BAR ========== */
 .zoombar {
   position: absolute;
   bottom: var(--gap);
@@ -226,8 +224,7 @@
   visibility: hidden;
 }
 
-/* ---------- Welcome ---------- */
-
+/* ========== WELCOME ========== */
 .welcome {
   position: absolute;
   top: 50%;
@@ -240,7 +237,7 @@
   border-radius: 28px;
 }
 
-/* Centered between the panel and the tools, which swap sides right to left */
+/* Centered between the panel and the tools, which swap sides right to left. */
 :dir(rtl) .welcome {
   translate: 50% -50%;
 }

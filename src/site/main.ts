@@ -29,7 +29,7 @@ const FILES: Record<Exclude<Platform, "other">, string> = {
 
 const text = SITE[pageLang(document)];
 
-/** The hero slider: the original covers the edited photo up to the seam */
+/** The hero slider: the original covers the edited photo up to the seam. */
 function startCompare(): void {
   const photo = document.querySelector<HTMLElement>("[data-compare]");
   const range = document.querySelector<HTMLInputElement>(
@@ -44,7 +44,7 @@ function startCompare(): void {
   update();
 }
 
-/** Points the main button at this computer's installer, when there is one */
+/** Points the main button at this computer's installer, when there is one. */
 function startDownload(): void {
   const platform = platformOf(navigator.userAgent, navigator.maxTouchPoints);
   const button = document.querySelector<HTMLAnchorElement>(

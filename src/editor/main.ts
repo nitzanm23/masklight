@@ -6,8 +6,8 @@
  * The desktop build sets __DESKTOP__, so it leaves Pyodide out of its bundle entirely.
  *
  * Before the editor builds itself, it picks its language (i18n/index.ts) and sets the page's
- * direction. Switching later goes through setLanguage, which the editor calls. Heebo carries the Hebrew letters, after Geist in the font stack, and its files load
- * only when Hebrew is shown.
+ * direction. Switching later goes through setLanguage, which the editor calls. Heebo carries the
+ * Hebrew letters, after Geist in the font stack, and its files load only when Hebrew is shown.
  */
 
 import "@fontsource-variable/geist";
@@ -18,7 +18,7 @@ import "../styles/editor/layout.css";
 import "../styles/editor/stage.css";
 import "../styles/editor/panel.css";
 import "../styles/editor/dialogs.css";
-// Last, so the narrow layout overrides the wide one
+// Last, so the narrow layout overrides the wide one.
 import "../styles/editor/narrow.css";
 
 import {
@@ -34,7 +34,7 @@ import type { Engine } from "./engine/types";
 import type { KeyValueStore } from "./settings";
 
 // __DESKTOP__ is a constant in each build, so the bundler drops the branch the build never
-// takes, and with it that engine's code
+// takes, and with it that engine's code.
 async function start(): Promise<{
   engine: Engine;
   storage: KeyValueStore | null;
@@ -59,7 +59,7 @@ const { engine, storage, api } = await start();
 const lang = editorLanguage(location.search, storage, navigator.languages);
 applyLanguage(document, lang);
 void api?.set_language(lang);
-// A ?lang= link picks the language like the switch does, and leaves the address clean
+// A ?lang= link picks the language like the switch does, and leaves the address clean.
 if (new URLSearchParams(location.search).has("lang")) {
   rememberLanguage(storage, lang);
   history.replaceState(null, "", location.pathname + location.hash);

@@ -3,8 +3,7 @@
  * rows, sliders, segmented buttons and chips.
  */
 
-/* ---------- Panel ---------- */
-
+/* ========== PANEL ========== */
 .panel {
   position: absolute;
   top: calc(var(--gap) * 2 + var(--bar));
@@ -227,7 +226,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The slider fills with light up to its thumb */
+/* The slider fills with light up to its thumb. */
 input[type="range"] {
   --fill: 50%;
   width: 100%;
@@ -258,7 +257,7 @@ input[type="range"]::-moz-range-track {
   );
 }
 
-/* A right to left slider starts on the right, so its light does too */
+/* A right to left slider starts on the right, so its light does too. */
 :dir(rtl) input[type="range"]::-webkit-slider-runnable-track {
   background: linear-gradient(
     -90deg,

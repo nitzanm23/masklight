@@ -6,7 +6,7 @@ import { t } from "../../i18n";
 import { h } from "../dom";
 import { credit } from "./credit";
 
-/** The shortcuts as they show on this computer: ⌘ on a Mac, Ctrl elsewhere */
+/** The shortcuts as they show on this computer: ⌘ on a Mac, Ctrl elsewhere. */
 export function shortcutRows(mac: boolean): [string, string][] {
   const command = mac ? "⌘" : "Ctrl";
   const { arrows, keys } = t().shortcuts;
@@ -25,7 +25,7 @@ export function shortcutRows(mac: boolean): [string, string][] {
   ];
 }
 
-/** The shortcuts as a list of keys and what they do */
+/** The shortcuts as a list of keys and what they do. */
 export function shortcutsBody(mac: boolean): HTMLElement {
   return h(
     "dl",
@@ -37,7 +37,7 @@ export function shortcutsBody(mac: boolean): HTMLElement {
   );
 }
 
-/** The versions Python reported, the source code link, and the credit lines */
+/** The versions Python reported, the source code link, and the credit lines. */
 export function aboutBody(versions: Record<string, string>): HTMLElement {
   const rows: [string, string][] = [
     ["MaskLight", versions.masklight ?? ""],

@@ -4,8 +4,7 @@
  * Loaded last, so these rules win over the wide layout.
  */
 
-/* ---------- Narrow screens: the panel becomes a sheet ---------- */
-
+/* ========== NARROW SCREENS ========== */
 @media (max-width: 899px) {
   .app {
     --gap: 8px;
@@ -23,7 +22,7 @@
     height: 30px;
   }
 
-  /* Redo moves into More, as editor.ts's NARROW says */
+  /* Redo moves into More, as editor.ts's NARROW says. */
   .bar-button.labelled span,
   .divider,
   .bar-button.redo {
@@ -160,7 +159,7 @@
 }
 
 /* The narrowest phones: the top bar's buttons close up, so More stays on screen (measured: it
-   spills past the edge below 330px) */
+   spills past the edge below 330px). */
 @media (max-width: 329px) {
   .bar-actions {
     gap: 1px;

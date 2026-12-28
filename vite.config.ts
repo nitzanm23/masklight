@@ -22,14 +22,14 @@ import { PAGE_HE } from "./src/i18n/page-he.ts";
 
 const DESKTOP_UI = resolve("python/src/masklight/desktop/ui");
 
-/** Removes the head tags only the website needs, between the "Website only" comments */
+/** Removes the head tags only the website needs, between the "Website only" comments. */
 const websiteOnly = (): Plugin => ({
   name: "masklight-website-only",
   transformIndexHtml: (html) =>
     html.replace(/\s*<!-- Website only[\s\S]*?<!-- \/Website only -->/, ""),
 });
 
-/** Copies the sample photos and the brand files the editor shows into the desktop build */
+/** Copies the sample photos and the brand files the editor shows into the desktop build. */
 const desktopAssets = (): Plugin => ({
   name: "masklight-desktop-assets",
   closeBundle() {
@@ -45,7 +45,7 @@ export default defineConfig(({ mode, command }) => {
   return {
     root: desktop ? "app" : ".",
     base: desktop ? "./" : process.env.DEPLOY_BASE || "/",
-    // The desktop dev server (npm run dev:desktop) still serves public/, for the samples
+    // The desktop dev server (npm run dev:desktop) still serves public/, for the samples.
     publicDir: desktop
       ? command === "build"
         ? false
@@ -66,7 +66,7 @@ export default defineConfig(({ mode, command }) => {
           : { site: resolve("index.html"), app: resolve("app/index.html") },
       },
     },
-    // Vitest reads this file too. Page tests opt into a simulated browser per file
+    // Vitest reads this file too. Page tests opt into a simulated browser per file.
     test: {
       include: ["tests/**/*.test.ts"],
       environment: "node",

@@ -17,11 +17,11 @@ export const FORMATS: { value: ExportFormat; label: string }[] = [
   { value: "webp", label: "WebP" },
 ];
 
-/** The formats as the export dialog offers them, each with a note in the editor's language */
+/** The formats as the export dialog offers them, each with a note in the editor's language. */
 export const formatChoices = () =>
   FORMATS.map((format) => ({ ...format, note: t().formats[format.value] }));
 
-/** What the editor needs of a store: localStorage on the website, a file in the desktop app */
+/** What the editor needs of a store: localStorage on the website, a file in the desktop app. */
 export type KeyValueStore = Pick<Storage, "getItem" | "setItem">;
 
 export interface Settings {
@@ -30,7 +30,7 @@ export interface Settings {
 
 const DEFAULTS: Settings = { format: "png" };
 
-/** The saved settings, with the default for anything missing or unknown */
+/** The saved settings, with the default for anything missing or unknown. */
 export function loadSettings(storage: KeyValueStore | null): Settings {
   try {
     const saved = JSON.parse(
@@ -43,7 +43,7 @@ export function loadSettings(storage: KeyValueStore | null): Settings {
   }
 }
 
-/** Stores the settings, or keeps them for this visit only when storage fails */
+/** Stores the settings, or keeps them for this visit only when storage fails. */
 export function saveSettings(
   storage: KeyValueStore | null,
   settings: Settings,
@@ -51,6 +51,6 @@ export function saveSettings(
   try {
     storage?.setItem(STORAGE_KEY, JSON.stringify(settings));
   } catch {
-    // Full or blocked: the setting then lasts until the page closes
+    // Full or blocked: the setting then lasts until the page closes.
   }
 }

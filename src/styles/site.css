@@ -7,6 +7,7 @@
  * the layers panel.
  */
 
+/* ========== PAGE ========== */
 body {
   background:
     radial-gradient(
@@ -17,14 +18,14 @@ body {
     var(--ink);
 }
 
-/* The header's links glide down to their section, unless the system asks for less motion */
+/* The header's links glide down to their section, unless the system asks for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
 
-/* The hero's glow may spill upward, but never sideways past the screen's edge */
+/* The hero's glow may spill upward, but never sideways past the screen's edge. */
 main {
   overflow-x: clip;
 }
@@ -45,8 +46,7 @@ main {
   top: 12px;
 }
 
-/* ---------- Header ---------- */
-
+/* ========== HEADER ========== */
 .site-header {
   position: relative;
   z-index: 10;
@@ -82,13 +82,13 @@ main {
   color: var(--text);
 }
 
-/* The other language, set apart from the section links by a rule */
+/* The other language, set apart from the section links by a rule. */
 .site-nav .lang-switch {
   padding-inline-start: 24px;
   border-inline-start: 1px solid var(--line);
 }
 
-/* The Menu button and its panel, on narrow screens only (src/site/menu.ts) */
+/* The Menu button and its panel, on narrow screens only (src/site/menu.ts). */
 .menu-button {
   display: none;
 }
@@ -99,8 +99,7 @@ main {
   font-size: var(--size-small);
 }
 
-/* ---------- Hero ---------- */
-
+/* ========== HERO ========== */
 .hero {
   position: relative;
   display: grid;
@@ -112,7 +111,7 @@ main {
   padding: 40px 28px 96px;
 }
 
-/* The edited photo, blurred into a glow that sits behind the headline and the glass */
+/* The edited photo, blurred into a glow that sits behind the headline and the glass. */
 .hero-glow {
   position: absolute;
   top: -180px;
@@ -163,9 +162,8 @@ main {
   font-size: var(--size-small);
 }
 
-/* ---------- Before and after ---------- */
-
-/* The photo comes first on wide screens, like the canvas in the editor, and second on narrow */
+/* ========== BEFORE AND AFTER ========== */
+/* The photo comes first on wide screens, like the canvas in the editor, and second on narrow. */
 .compare {
   position: relative;
   order: -1;
@@ -174,7 +172,7 @@ main {
   border-radius: 30px;
 }
 
-/* The photo and its seam stay left to right on the Hebrew page too */
+/* The photo and its seam stay left to right on the Hebrew page too. */
 .compare-photo {
   direction: ltr;
   --split: 38%;
@@ -231,7 +229,7 @@ main {
   backdrop-filter: var(--blur);
 }
 
-/* The range input covers the photo, so dragging anywhere moves the seam */
+/* The range input covers the photo, so dragging anywhere moves the seam. */
 .compare-range {
   position: absolute;
   inset: 0;
@@ -274,7 +272,7 @@ main {
   font-size: var(--size-small);
 }
 
-/* The face's region: a soft-edged oval with its handles, as the editor draws it */
+/* The face's region: a soft-edged oval with its handles, as the editor draws it. */
 .region {
   position: absolute;
   top: 11%;
@@ -308,7 +306,7 @@ main {
   inset-inline-end: -5px;
 }
 
-/* Words on the photo still read right to left on the Hebrew page */
+/* Words on the photo still read right to left on the Hebrew page. */
 :lang(he) .compare-photo :is(.region-tag, .compare-tag) {
   direction: rtl;
 }
@@ -326,7 +324,7 @@ main {
   transform: translate(-50%, -50%);
 }
 
-/* The layers panel floats over the photo's edge, as it floats over the canvas */
+/* The layers panel floats over the photo's edge, as it floats over the canvas. */
 .layers-panel {
   position: absolute;
   inset-inline-end: -44px;
@@ -381,13 +379,12 @@ main {
   color: var(--light-soft);
 }
 
-/* ---------- Sections ---------- */
-
+/* ========== SECTIONS ========== */
 .section {
   max-width: 1200px;
   margin: 0 auto;
   padding: 72px 28px;
-  /* A section reached by a link stops with a little room above its title */
+  /* A section reached by a link stops with a little room above its title. */
   scroll-margin-top: 16px;
 }
 
@@ -412,7 +409,7 @@ main {
   letter-spacing: -0.01em;
 }
 
-/* The three steps as rows of one panel, numbered because they happen in order */
+/* The three steps as rows of one panel, numbered because they happen in order. */
 .steps {
   display: grid;
   max-width: 820px;
@@ -519,8 +516,7 @@ main {
   line-height: 1.6;
 }
 
-/* ---------- Download ---------- */
-
+/* ========== DOWNLOAD ========== */
 .platforms {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -535,7 +531,7 @@ main {
   padding: 28px;
 }
 
-/* The visitor's own platform gets the light rim */
+/* The visitor's own platform gets the light rim. */
 [data-platform="mac"] .platform[data-platform="mac"],
 [data-platform="windows"] .platform[data-platform="windows"] {
   border-color: rgb(255 181 71 / 0.45);
@@ -576,8 +572,7 @@ main {
   color: var(--muted);
 }
 
-/* ---------- Footer ---------- */
-
+/* ========== FOOTER ========== */
 .site-footer {
   display: grid;
   justify-items: center;
@@ -619,8 +614,7 @@ main {
   vertical-align: -0.15em;
 }
 
-/* ---------- Narrow screens ---------- */
-
+/* ========== NARROW SCREENS ========== */
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;
@@ -658,13 +652,13 @@ main {
 }
 
 /* The header's links fold into the Menu button where all five and the web app button stop
-   fitting on one line beside the logo. Keep in step with src/site/main.ts */
+   fitting on one line beside the logo. Keep in step with src/site/main.ts. */
 @media (max-width: 919px) {
   .site-header {
     flex-wrap: wrap;
   }
 
-  /* Without the script, the links wrap onto a row of their own under the header */
+  /* Without the script, the links wrap onto a row of their own under the header. */
   .site-nav {
     order: 3;
     flex-basis: 100%;
@@ -673,7 +667,7 @@ main {
   }
 
   /* With scripting on, the links fold behind the Menu button from the first paint, so
-     nothing moves when the script arrives */
+     nothing moves when the script arrives. */
   @media (scripting: enabled) {
     .menu-button {
       display: inline-flex;
@@ -703,7 +697,7 @@ main {
       display: none;
     }
 
-    /* The open menu lies over the page, under the header, instead of pushing the page down */
+    /* The open menu lies over the page, under the header, instead of pushing the page down. */
     .menu-open .site-nav {
       position: absolute;
       top: calc(100% - 6px);
@@ -723,7 +717,7 @@ main {
       border-radius: 8px;
     }
 
-    /* In the panel, the rule above the language link runs across instead of beside it */
+    /* In the panel, the rule above the language link runs across instead of beside it. */
     .menu-open .site-nav .lang-switch {
       margin-top: 4px;
       padding-inline-start: 14px;
@@ -750,7 +744,7 @@ main {
 }
 
 /* The narrowest phones: the Menu button keeps its icon and its name for screen readers, so the
-   header stays on one row (measured: the word stops fitting below 328px) */
+   header stays on one row (measured: the word stops fitting below 328px). */
 @media (max-width: 327px) {
   .menu-button span {
     position: absolute;

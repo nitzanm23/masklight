@@ -20,7 +20,7 @@ import type {
 
 type Answer = Record<string, unknown> | null;
 
-/** The methods of DesktopApi the editor calls */
+/** The methods of DesktopApi the editor calls. */
 export interface DesktopApi {
   versions(): Promise<Versions>;
   startup(): Promise<Answer>;
@@ -49,7 +49,7 @@ declare global {
   }
 }
 
-/** Bytes as base64 text, in steps so a large photo does not overflow the call stack */
+/** Bytes as base64 text, in steps so a large photo does not overflow the call stack. */
 export function toBase64(bytes: Uint8Array): string {
   let text = "";
   for (let i = 0; i < bytes.length; i += 0x8000)
@@ -57,7 +57,7 @@ export function toBase64(bytes: Uint8Array): string {
   return btoa(text);
 }
 
-/** Base64 text back to bytes */
+/** Base64 text back to bytes. */
 export function fromBase64(text: string): Uint8Array<ArrayBuffer> {
   const raw = atob(text);
   const bytes = new Uint8Array(raw.length);
@@ -72,7 +72,7 @@ const jpeg = (text: unknown) =>
  * The editor's settings in the desktop app, kept by Python in a file in the user's settings
  * folder. The web view's own storage would not last: the app's local server starts on a new
  * port each launch, and storage belongs to the address. All settings are read once at the
- * start, so reading stays synchronous like localStorage. Each write goes on to Python
+ * start, so reading stays synchronous like localStorage. Each write goes on to Python.
  */
 export class DesktopStorage implements Pick<Storage, "getItem" | "setItem"> {
   private constructor(
@@ -97,12 +97,13 @@ export class DesktopStorage implements Pick<Storage, "getItem" | "setItem"> {
   }
 }
 
-/** Throws the engine's message when the answer is { error } */
+/** Throws the engine's message when the answer is { error }. */
 function check<T extends Answer>(answer: T): T {
   if (answer && typeof answer.error === "string") throw new Error(answer.error);
   return answer;
 }
 
+/** The desktop app's engine: Python behind pywebview's DesktopApi. */
 export class DesktopEngine implements Engine {
   readonly kind = "desktop";
   readonly ready: Promise<Versions>;
@@ -176,7 +177,7 @@ export class DesktopEngine implements Engine {
     faces: boolean,
     progress: (step: BatchProgress) => void,
   ): Promise<BatchResult | null> {
-    // Python sends a masklight:batch event after each photo while this call is still running
+    // Python sends a masklight:batch event after each photo while this call is still running.
     const listener = (event: Event) =>
       progress((event as CustomEvent<BatchProgress>).detail);
     this.events.addEventListener("masklight:batch", listener);
@@ -190,7 +191,7 @@ export class DesktopEngine implements Engine {
   }
 }
 
-/** Whether pywebview has finished putting the API's functions on the window */
+/** Whether pywebview has finished putting the API's functions on the window. */
 const complete = (): boolean =>
   typeof window.pywebview?.api?.versions === "function";
 

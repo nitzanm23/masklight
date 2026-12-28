@@ -30,7 +30,7 @@ from ..session import Session, versions
 
 Kind = Literal["photos", "projects", "png", "jpeg", "webp"]
 
-# The file types each dialog offers, in each language the editor speaks
+# The file types each dialog offers, in each language the editor speaks.
 FILE_TYPES: dict[str, dict[Kind, str]] = {
     "en": {
         "photos": "Photos (*.jpg;*.jpeg;*.png;*.webp)",
@@ -47,7 +47,7 @@ FILE_TYPES: dict[str, dict[Kind, str]] = {
         "webp": "תמונת WebP (*.webp)",
     },
 }
-# The longest setting value kept, so a bad call cannot grow the file without end
+# The longest setting value kept, so a bad call cannot grow the file without end.
 MAX_SETTING = 200
 
 
@@ -116,7 +116,6 @@ class DesktopApi:
         return tuple(FILE_TYPES[self._language][kind] for kind in kinds)
 
     # --- Settings and language ---
-
     def _read_settings(self) -> dict[str, str]:
         """The saved settings, or none when the file is missing or damaged."""
         if self._settings_file is None:
@@ -152,7 +151,6 @@ class DesktopApi:
             self._language = lang
 
     # --- Opening ---
-
     def versions(self) -> dict[str, str]:
         """The versions for the editor's About panel."""
         return versions()
@@ -202,7 +200,6 @@ class DesktopApi:
             return self._failure(error)
 
     # --- Editing ---
-
     def find_faces(self, first_id: int = 1) -> dict[str, Any]:
         """Session.find_faces, with the regions under "regions"."""
         try:
@@ -237,7 +234,6 @@ class DesktopApi:
             return self._failure(error)
 
     # --- Saving ---
-
     def export_image(self, document: dict[str, Any], fmt: str) -> dict[str, Any] | None:
         """Ask where to save the edited photo and save it at full size."""
         try:

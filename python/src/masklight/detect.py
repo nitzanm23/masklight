@@ -23,7 +23,7 @@ CASCADES = (
 )
 
 # How much wider the ellipse is than the cascade's square, how much taller again than it is wide
-# (a face is longer than it is wide), and how much of its smaller side becomes the soft edge
+# (a face is longer than it is wide), and how much of its smaller side becomes the soft edge.
 GROW = 1.25
 TALLER = 1.1
 SOFT_EDGE = 0.12
@@ -49,7 +49,7 @@ def find_boxes(image: Image, min_neighbors: int = 5) -> list[tuple[int, int, int
         cascade = cv2.CascadeClassifier(cv2.data.haarcascades + name)  # type: ignore[attr-defined]
         if cascade.empty():
             continue
-        # detectMultiScale2 also returns how many hits each face collected
+        # detectMultiScale2 also returns how many hits each face collected.
         found, hits = cascade.detectMultiScale2(
             gray, scaleFactor=1.1, minNeighbors=min_neighbors, minSize=(smallest, smallest)
         )

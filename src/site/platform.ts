@@ -7,7 +7,7 @@
 
 export type Platform = "mac" | "windows" | "other";
 
-/** The platform for a user agent and the number of touch points the screen reports */
+/** The platform for a user agent and the number of touch points the screen reports. */
 export function platformOf(userAgent: string, touchPoints = 0): Platform {
   if (/iPhone|iPad|Android|Mobile/i.test(userAgent)) return "other";
   if (/Macintosh|Mac OS X/i.test(userAgent))

@@ -12,7 +12,7 @@
 #endif
 
 [Setup]
-; The same id in every version, so a new installer updates the installed app in place
+; The same id in every version, so a new installer updates the installed app in place.
 AppId={{F571B377-23E3-4413-9EF0-4D87DB80F8D2}
 AppName=MaskLight
 AppVersion={#AppVersion}
@@ -55,7 +55,7 @@ Name: "{autoprograms}\MaskLight"; Filename: "{app}\MaskLight.exe"
 Name: "{autodesktop}\MaskLight"; Filename: "{app}\MaskLight.exe"; Tasks: desktopicon
 
 [Registry]
-; .masklight files open in MaskLight, with its icon
+; .masklight files open in MaskLight, with its icon.
 Root: HKA; Subkey: "Software\Classes\.masklight"; ValueType: string; ValueName: ""; ValueData: "MaskLight.Project"; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\MaskLight.Project"; ValueType: string; ValueName: ""; ValueData: "{cm:ProjectType}"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MaskLight.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\MaskLight.exe,0"

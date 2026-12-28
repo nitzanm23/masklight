@@ -4,6 +4,7 @@
  * The reset, the type, focus rings, the glass surface, buttons and the start-up screen.
  */
 
+/* ========== RESET AND TYPE ========== */
 *,
 *::before,
 *::after {
@@ -67,11 +68,13 @@ button:disabled {
   cursor: default;
 }
 
+/* ========== FOCUS ========== */
 :focus-visible {
   outline: 2px solid var(--light-soft);
   outline-offset: 2px;
 }
 
+/* ========== HELPERS ========== */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -92,9 +95,8 @@ button:disabled {
   stroke-linejoin: round;
 }
 
-/* ---------- Glass ---------- */
-
-/* A pane of glass: it blurs what is behind it, with a bright rim along its top edge */
+/* ========== GLASS ========== */
+/* A pane of glass: it blurs what is behind it, with a bright rim along its top edge. */
 .glass {
   background:
     radial-gradient(
@@ -113,7 +115,7 @@ button:disabled {
   backdrop-filter: var(--blur);
 }
 
-/* Without backdrop blur the glass would be hard to read, so it turns almost solid */
+/* Without backdrop blur the glass would be hard to read, so it turns almost solid. */
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
@@ -122,8 +124,7 @@ button:disabled {
   }
 }
 
-/* ---------- Buttons ---------- */
-
+/* ========== BUTTONS ========== */
 .primary {
   display: inline-flex;
   align-items: center;
@@ -163,8 +164,7 @@ button:disabled {
   background: rgb(255 255 255 / 0.1);
 }
 
-/* ---------- Start-up screen ---------- */
-
+/* ========== START-UP SCREEN ========== */
 .boot {
   display: grid;
   place-content: center;

@@ -1,4 +1,4 @@
-# Release builds for MaskLight
+# Release builds for MaskLight.
 #
 # On a version tag (git tag v1.0.0 && git push origin v1.0.0):
 #   build the desktop app for macOS (Apple silicon and Intel) and Windows  ->  self-test each
@@ -49,7 +49,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # The editor goes into the Python package (masklight/desktop/ui/) before it is installed
+      # The editor goes into the Python package (masklight/desktop/ui/) before it is installed.
       - name: Build the editor for the desktop app
         run: npm run build:desktop
 
@@ -76,12 +76,12 @@ jobs:
         run: pyinstaller --noconfirm packaging/masklight.spec
 
       # Opens a sample, finds its face, renders and exports, with no window. Fails if the build
-      # is missing a file, such as the editor or OpenCV's cascades
+      # is missing a file, such as the editor or OpenCV's cascades.
       - name: Self-test the app (macOS)
         if: runner.os == 'macOS'
         run: dist/MaskLight.app/Contents/MacOS/MaskLight --self-test
 
-      # The Windows app has no console, so the step waits for it and reads its exit code
+      # The Windows app has no console, so the step waits for it and reads its exit code.
       - name: Self-test the app (Windows)
         if: runner.os == 'Windows'
         shell: pwsh

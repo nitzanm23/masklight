@@ -150,7 +150,7 @@ def test_the_app_icon_ships_with_the_package() -> None:
 def test_macos_branding_leaves_other_systems_alone(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "platform", "linux")
     assert brand_macos() is False
-    # A built app already has its name and icon from its bundle
+    # A built app already has its name and icon from its bundle.
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     assert brand_macos() is False

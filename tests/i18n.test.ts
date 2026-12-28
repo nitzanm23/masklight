@@ -25,7 +25,7 @@ const source = readFileSync("index.html", "utf8");
 const hebrew = localizePage(source, PAGE_HE);
 const marker = /\sdata-(?:i18n(?:-attr)?="|en-only[\s=>])/;
 
-/** Every key the page asks for, from data-i18n and data-i18n-attr */
+/** Every key the page asks for, from data-i18n and data-i18n-attr. */
 function pageKeys(html: string): Set<string> {
   const keys = new Set<string>();
   for (const [, key] of html.matchAll(/data-i18n="([^"]+)"/g)) keys.add(key!);
@@ -142,9 +142,9 @@ describe("the editor's language", () => {
 });
 
 describe("the editor's messages", () => {
-  /** Every string a catalog makes, calling each function with sample values */
+  /** Every string a catalog makes, calling each function with sample values. */
   function everyString(messages: Messages): string[] {
-    // Works as the number 7, the text "7" and a list of one name, for parameters of any kind
+    // Works as the number 7, the text "7" and a list of one name, for parameters of any kind.
     const seven = Object.assign(new String("7"), { join: () => "7" });
     const out: string[] = [];
     const walk = (value: unknown): void => {

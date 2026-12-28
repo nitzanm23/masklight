@@ -39,10 +39,10 @@ def run(ui: Path) -> int:
             checks.append(("face found", len(faces) > 0))
             checks.append(("preview", len(session.preview(document)) > 0))
             checks.append(("export", session.export(document, "png").startswith(b"\x89PNG")))
-        # Any failure here, of any kind, is a failed check
+        # Any failure here, of any kind, is a failed check.
         except Exception as error:
             checks.append((f"engine ({error})", False))
-    # A Windows app built without a console has no stdout. The exit code still tells
+    # A Windows app built without a console has no stdout. The exit code still tells.
     for name, passed in checks:
         if sys.stdout is not None:
             print(f"{'ok' if passed else 'FAILED'}  {name}")

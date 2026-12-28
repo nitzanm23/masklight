@@ -27,7 +27,7 @@ export interface Region {
   y: number;
   width: number;
   height: number;
-  /** How far the soft edge reaches inward, in pixels */
+  /** How far the soft edge reaches inward, in pixels. */
   feather: number;
 }
 
@@ -36,7 +36,7 @@ export interface Layer {
   effect: Effect;
   amount: number;
   area: Area;
-  /** The regions this layer uses, or null for all of them */
+  /** The regions this layer uses, or null for all of them. */
   regions: string[] | null;
   visible: boolean;
 }
@@ -60,7 +60,7 @@ export interface Setting {
 
 /**
  * The same ranges as SETTINGS in effects.py. A test compares the two through Pyodide. The labels
- * are the engine's English names; the editor shows t().effects in its own language
+ * are the engine's English names, and the editor shows t().effects in its own language.
  */
 export const SETTINGS: Record<Effect, Setting> = {
   blur: { label: "Blur", low: 1, high: 60, start: 16, unit: "px" },
@@ -93,15 +93,15 @@ export const SETTINGS: Record<Effect, Setting> = {
 
 export const EFFECTS = Object.keys(SETTINGS) as Effect[];
 
-/** Where a layer can work, in the order the panel offers them */
+/** Where a layer can work, in the order the panel offers them. */
 export const AREAS: Area[] = ["outside", "inside", "everywhere"];
 
 export const MAX_REGIONS = 64;
 export const MAX_LAYERS = 32;
-/** The smallest region a drag can draw, in photo pixels */
+/** The smallest region a drag can draw, in photo pixels. */
 export const MIN_SIDE = 8;
 
-/** A document for a photo of this size, with nothing on it yet */
+/** A document for a photo of this size, with nothing on it yet. */
 export function emptyDocument(width: number, height: number): MaskDocument {
   return {
     format: "masklight",
@@ -113,7 +113,7 @@ export function emptyDocument(width: number, height: number): MaskDocument {
   };
 }
 
-/** The next free id with this prefix, such as r3 after r1 and r2 */
+/** The next free id with this prefix, such as r3 after r1 and r2. */
 export function nextId(prefix: "r" | "l", taken: { id: string }[]): string {
   let highest = 0;
   for (const { id } of taken) {
@@ -123,11 +123,13 @@ export function nextId(prefix: "r" | "l", taken: { id: string }[]): string {
   return `${prefix}${highest + 1}`;
 }
 
-/** The number Python will give the next face it finds, so its ids never clash with ours */
+/** The number Python will give the next face it finds, so its ids never clash with ours. */
 export const nextRegionNumber = (doc: MaskDocument) =>
   Number(nextId("r", doc.regions).slice(1));
 
-/** "Region 3" for r3, and the place in the list for ids from elsewhere, in the editor's language */
+/**
+ * "Region 3" for r3, and the place in the list for ids from elsewhere, in the editor's language.
+ */
 export function regionLabel(doc: MaskDocument, id: string): string {
   const match = /^r(\d+)$/.exec(id);
   const number = match
@@ -137,8 +139,7 @@ export function regionLabel(doc: MaskDocument, id: string): string {
 }
 
 // --- Regions ---
-
-/** Adds regions after the others, up to the limit of MAX_REGIONS */
+/** Adds regions after the others, up to the limit of MAX_REGIONS. */
 export function addRegions(doc: MaskDocument, regions: Region[]): MaskDocument {
   const room = MAX_REGIONS - doc.regions.length;
   return {
@@ -147,7 +148,7 @@ export function addRegions(doc: MaskDocument, regions: Region[]): MaskDocument {
   };
 }
 
-/** Changes some measures of one region */
+/** Changes some measures of one region. */
 export function updateRegion(
   doc: MaskDocument,
   id: string,
@@ -161,7 +162,7 @@ export function updateRegion(
   };
 }
 
-/** Removes a region, and takes it out of every layer that named it */
+/** Removes a region, and takes it out of every layer that named it. */
 export function removeRegion(doc: MaskDocument, id: string): MaskDocument {
   return {
     ...doc,
@@ -174,20 +175,19 @@ export function removeRegion(doc: MaskDocument, id: string): MaskDocument {
   };
 }
 
-/** The soft edge as a share of the region's half width, from 0 to 100 */
+/** The soft edge as a share of the region's half width, from 0 to 100. */
 export function featherPercent(region: Region): number {
   const half = Math.min(region.width, region.height) / 2;
   return half > 0 ? Math.round(Math.min(region.feather / half, 1) * 100) : 0;
 }
 
-/** The soft edge in pixels for a share of the half width, the reverse of featherPercent */
+/** The soft edge in pixels for a share of the half width, the reverse of featherPercent. */
 export function featherFromPercent(region: Region, percent: number): number {
   return (Math.min(region.width, region.height) / 2) * (percent / 100);
 }
 
 // --- Layers ---
-
-/** A new layer with the effect's starting amount, outside the regions when there are any */
+/** A new layer with the effect's starting amount, outside the regions when there are any. */
 export function addLayer(doc: MaskDocument, effect: Effect): MaskDocument {
   if (doc.layers.length >= MAX_LAYERS) return doc;
   const layer: Layer = {
@@ -201,7 +201,7 @@ export function addLayer(doc: MaskDocument, effect: Effect): MaskDocument {
   return { ...doc, layers: [...doc.layers, layer] };
 }
 
-/** Changes some settings of one layer */
+/** Changes some settings of one layer. */
 export function updateLayer(
   doc: MaskDocument,
   id: string,
@@ -215,12 +215,12 @@ export function updateLayer(
   };
 }
 
-/** Removes a layer */
+/** Removes a layer. */
 export function removeLayer(doc: MaskDocument, id: string): MaskDocument {
   return { ...doc, layers: doc.layers.filter((layer) => layer.id !== id) };
 }
 
-/** Moves a layer one place up (drawn later) or down (drawn earlier) */
+/** Moves a layer one place up (drawn later) or down (drawn earlier). */
 export function moveLayer(
   doc: MaskDocument,
   id: string,
@@ -234,7 +234,7 @@ export function moveLayer(
   return { ...doc, layers };
 }
 
-/** Turns one region on or off for a layer. All regions are on when the list is null */
+/** Turns one region on or off for a layer. All regions are on when the list is null. */
 export function toggleLayerRegion(
   doc: MaskDocument,
   layerId: string,
@@ -247,20 +247,20 @@ export function toggleLayerRegion(
   const next = current.includes(regionId)
     ? current.filter((r) => r !== regionId)
     : all.filter((r) => r === regionId || current.includes(r));
-  // A list that names every region is the same as "all", and stays "all" when regions are added
+  // A list that names every region is the same as "all", and stays "all" when regions are added.
   const regions = next.length === all.length ? null : next;
   return updateLayer(doc, layerId, { regions });
 }
 
-/** Whether a layer uses this region */
+/** Whether a layer uses this region. */
 export const layerUses = (layer: Layer, regionId: string) =>
   layer.regions === null || layer.regions.includes(regionId);
 
-/** An amount with its unit: "16 px", "80%", or "35" for effects without a unit */
+/** An amount with its unit: "16 px", "80%", or "35" for effects without a unit. */
 export const amountText = (effect: Effect, amount: number): string =>
   t().amount(amount, SETTINGS[effect].unit);
 
-/** A layer's amount and where it works, such as "16 px, outside 2 regions" */
+/** A layer's amount and where it works, such as "16 px, outside 2 regions". */
 export function layerMeta(doc: MaskDocument, layer: Layer): string {
   const count =
     layer.regions === null ? doc.regions.length : layer.regions.length;
@@ -271,6 +271,6 @@ export function layerMeta(doc: MaskDocument, layer: Layer): string {
   );
 }
 
-/** A short description of a layer, such as "Blur 16 px, outside 2 regions" */
+/** A short description of a layer, such as "Blur 16 px, outside 2 regions". */
 export const describeLayer = (doc: MaskDocument, layer: Layer): string =>
   `${t().effects[layer.effect]} ${layerMeta(doc, layer)}`;

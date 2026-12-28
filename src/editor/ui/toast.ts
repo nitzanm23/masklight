@@ -9,6 +9,7 @@ import { h } from "../dom";
 
 export type Tone = "info" | "error";
 
+/** Shows one short message at a time, read out by screen readers. */
 export class Toast {
   readonly element: HTMLElement;
   private timer = 0;
@@ -21,7 +22,7 @@ export class Toast {
     });
   }
 
-  /** Shows a message. A time of 0 keeps it until the next one */
+  /** Shows a message. A time of 0 keeps it until the next one. */
   show(text: string, tone: Tone = "info", time = 4000): void {
     window.clearTimeout(this.timer);
     this.element.textContent = text;

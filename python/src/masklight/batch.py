@@ -57,7 +57,7 @@ def recipe_for(recipe: Document, image: Image, faces: bool) -> Document:
     if faces:
         working = resize(image, WORKING_SIDE)
         regions = tuple(face_regions(working, image.shape[1] / working.shape[1]))
-        # Layers that named the old regions by id now use all of the new ones
+        # Layers that named the old regions by id now use all of the new ones.
         layers = tuple(replace(layer, regions=None) for layer in recipe.layers)
         return Document(width, height, regions, layers)
     sx, sy = width / recipe.width, height / recipe.height
