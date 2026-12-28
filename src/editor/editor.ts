@@ -8,9 +8,12 @@
  *
  * Buttons and keys both arrive as command names (run()), so each command lives in one place.
  * The controls themselves are built in ui/: the chrome, the welcome card, dialogs and toasts.
+ *
+ * The other language is one choice in More. It builds the controls again in that language and
+ * keeps everything else: the photo, the edits and their history, the zoom and the open panel.
  */
 
-import { type Lang, fromEngine, rememberLanguage, t } from "../i18n";
+import { type Lang, fromEngine, t } from "../i18n";
 import { h } from "./dom";
 import type { Engine, ExportFormat, Opened } from "./engine/types";
 import { isProject } from "./files";
@@ -60,18 +63,21 @@ export interface EditorOptions {
   /** The site's base path, where samples/ and brand/ are */
   base: string;
   samples: Sample[];
-  /** The product page, which the web app links back to */
-  site: string;
+  /** The product page in each language, which the web app links back to */
+  sites: Record<Lang, string>;
   /** localStorage, or the desktop app's settings file. Null where storage is blocked */
   storage: KeyValueStore | null;
   fetchBytes(url: string): Promise<Uint8Array>;
   reduceMotion: boolean;
   /** Whether shortcuts use the Command key */
   mac: boolean;
-  /** The language the editor runs in. More offers the other one */
+  /** The language the editor starts in. More offers the other one */
   lang: Lang;
-  /** Opens the editor again in a language, once it is stored */
-  reload(): void;
+  /**
+   * Puts the page and the app in a language: its direction, the messages, the stored pick, and
+   * on the desktop the file dialogs
+   */
+  setLanguage(lang: Lang): void;
 }
 
 // A drawn region starts with a soft edge of this share of its half width
@@ -80,9 +86,10 @@ const DRAWN_FEATHER = 15;
 export class Editor {
   private engine: Engine;
   private stage: Stage;
-  private panel: Panel;
-  private chrome: Chrome;
-  private welcome: Welcome;
+  // Built by buildControls(), which the constructor calls, and again for another language
+  private panel!: Panel;
+  private chrome!: Chrome;
+  private welcome!: Welcome;
   private toast = new Toast();
   private history = new History<MaskDocument | null>(null);
   /** The document as it was last opened or saved, to know when there are unsaved edits */
@@ -98,11 +105,16 @@ export class Editor {
   private dirty = false;
   private settings: Settings;
   private versions: Record<string, string> = {};
+  private lang: Lang;
+  /** Why Python did not start, if it did not, to show again in another language */
+  private failure: string | null = null;
+  /** The engine's last loading message, in English, to show again in another language */
+  private loading: string | null = null;
   private app: HTMLElement;
   private fileInput: HTMLInputElement;
 
   constructor(private options: EditorOptions) {
-    const { engine, base, site, mac } = options;
+    const { engine } = options;
     this.engine = engine;
     this.settings = loadSettings(options.storage);
 
@@ -114,47 +126,8 @@ export class Editor {
       draw: (shape, box) => this.drawRegion(shape, box),
       zoomed: (scale, fitted) => this.chrome.setZoom(scale, fitted),
     });
-    this.panel = new Panel({
-      selectRegion: (id) => this.selectRegion(id),
-      selectLayer: (id) => {
-        this.layer = id;
-        this.refresh();
-      },
-      findFaces: () => void this.findFaces(),
-      regionShape: (id, shape) =>
-        this.edit((doc) => updateRegion(doc, id, { shape })),
-      regionFeather: (id, percent, live) =>
-        this.regionFeather(id, percent, live),
-      removeRegion: (id) => this.removeRegion(id),
-      addLayer: (effect) => this.addLayer(effect),
-      layerAmount: (id, amount, live) => this.layerAmount(id, amount, live),
-      layerArea: (id, area) =>
-        this.edit((doc) => updateLayer(doc, id, { area })),
-      layerRegion: (layer, region) =>
-        this.edit((doc) => toggleLayerRegion(doc, layer, region)),
-      layerVisible: (id, visible) =>
-        this.edit((doc) => updateLayer(doc, id, { visible })),
-      moveLayer: (id, step) => this.edit((doc) => moveLayer(doc, id, step)),
-      removeLayer: (id) => {
-        this.layer = null;
-        this.edit((doc) => removeLayer(doc, id));
-      },
-    });
-    this.chrome = new Chrome({
-      kind: engine.kind,
-      base,
-      site,
-      mac,
-      run: (command) => this.run(command),
-    });
-    this.welcome = new Welcome({
-      kind: engine.kind,
-      base,
-      site,
-      samples: options.samples,
-      open: () => void this.choose(),
-      openSample: (sample) => void this.openSample(sample),
-    });
+    this.lang = options.lang;
+    this.buildControls();
     this.fileInput = h("input", {
       type: "file",
       accept: "image/png,image/jpeg,image/webp,.masklight",
@@ -189,6 +162,53 @@ export class Editor {
     this.listen();
     engine.onStatus = (text) => this.status(text);
     void this.start();
+  }
+
+  /** Builds the controls that hold words, in the current language */
+  private buildControls(): void {
+    const { base, mac } = this.options;
+    const site = this.options.sites[this.lang];
+    this.panel = new Panel({
+      selectRegion: (id) => this.selectRegion(id),
+      selectLayer: (id) => {
+        this.layer = id;
+        this.refresh();
+      },
+      findFaces: () => void this.findFaces(),
+      regionShape: (id, shape) =>
+        this.edit((doc) => updateRegion(doc, id, { shape })),
+      regionFeather: (id, percent, live) =>
+        this.regionFeather(id, percent, live),
+      removeRegion: (id) => this.removeRegion(id),
+      addLayer: (effect) => this.addLayer(effect),
+      layerAmount: (id, amount, live) => this.layerAmount(id, amount, live),
+      layerArea: (id, area) =>
+        this.edit((doc) => updateLayer(doc, id, { area })),
+      layerRegion: (layer, region) =>
+        this.edit((doc) => toggleLayerRegion(doc, layer, region)),
+      layerVisible: (id, visible) =>
+        this.edit((doc) => updateLayer(doc, id, { visible })),
+      moveLayer: (id, step) => this.edit((doc) => moveLayer(doc, id, step)),
+      removeLayer: (id) => {
+        this.layer = null;
+        this.edit((doc) => removeLayer(doc, id));
+      },
+    });
+    this.chrome = new Chrome({
+      kind: this.engine.kind,
+      base,
+      site,
+      mac,
+      run: (command) => this.run(command),
+    });
+    this.welcome = new Welcome({
+      kind: this.engine.kind,
+      base,
+      site,
+      samples: this.options.samples,
+      open: () => void this.choose(),
+      openSample: (sample) => void this.openSample(sample),
+    });
   }
 
   private get doc(): MaskDocument | null {
@@ -234,7 +254,8 @@ export class Editor {
       this.versions = await this.engine.ready;
     } catch (error) {
       this.app.dataset.state = "failed";
-      this.welcome.setNote(t().editor.pythonFailed(message(error)));
+      this.failure = message(error);
+      this.welcome.setNote(t().editor.pythonFailed(this.failure));
       return;
     }
     this.app.dataset.state = "empty";
@@ -629,6 +650,7 @@ export class Editor {
 
   /** Something slow is loading. Shown on the welcome card, or as a message while editing */
   private status(english: string | null): void {
+    this.loading = english;
     const text = english && fromEngine(t(), english);
     if (!this.doc) this.welcome.setNote(text ? `${text}.` : null);
     else if (text) this.toast.show(`${text}.`, "info", 0);
@@ -660,16 +682,16 @@ export class Editor {
         {
           value: "language",
           label: t().otherLanguage,
-          lang: other(this.options.lang),
+          lang: other(this.lang),
         },
       ],
     });
     if (answer === "redo") this.redo();
-    else if (answer === "language") await this.switchLanguage();
+    else if (answer === "language") this.switchLanguage();
     else if (answer === "save-as") await this.save(true);
     else if (answer === "batch") await this.batch();
     else if (answer === "desktop")
-      window.location.href = `${this.options.site}#download`;
+      window.location.href = `${this.options.sites[this.lang]}#download`;
     else if (answer === "shortcuts")
       await this.dialog({
         title: words.shortcuts,
@@ -686,14 +708,40 @@ export class Editor {
   }
 
   /**
-   * Opens the editor again in the other language. The controls are built in one language, so
-   * the page reloads, after asking about unsaved edits, which a reload would lose
+   * Switches to the other language in place. The controls that hold words are built again and
+   * take the places of the old ones, then get back what they showed: the tool, the compare view,
+   * the zoom, the photo's name, the open panel tab and any loading message. The photo, the edits
+   * and their history live outside the controls, so nothing is lost and nothing is asked
    */
-  private async switchLanguage(): Promise<void> {
-    if (!(await this.confirmDiscard())) return;
-    this.savedDoc = this.doc;
-    rememberLanguage(this.options.storage, other(this.options.lang));
-    this.options.reload();
+  private switchLanguage(): void {
+    this.lang = other(this.lang);
+    this.options.setLanguage(this.lang);
+    const old = this.chrome;
+    const tab = this.panel.currentTab;
+    const panel = this.panel.element;
+    const welcome = this.welcome.element;
+    this.buildControls();
+    old.topBar.replaceWith(this.chrome.topBar);
+    old.tools.replaceWith(this.chrome.tools);
+    old.viewBar.replaceWith(this.chrome.viewBar);
+    panel.replaceWith(this.panel.element);
+    welcome.replaceWith(this.welcome.element);
+
+    this.panel.showTab(tab);
+    this.chrome.setTool(this.stage.tool);
+    this.chrome.setComparing(this.stage.isComparing);
+    const doc = this.doc;
+    if (doc) {
+      this.chrome.setTitle(this.photoName, doc.width, doc.height);
+      this.chrome.setZoom(this.stage.scale, this.stage.fitted);
+    }
+    this.stage.relabel(this.photoName);
+    if (this.failure !== null)
+      this.welcome.setNote(t().editor.pythonFailed(this.failure));
+    else this.status(this.loading);
+    this.refresh();
+    // The More button that opened the switch is gone, so focus goes to the new one
+    this.chrome.focus("more");
   }
 
   private dialog(options: DialogOptions): Promise<string | null> {

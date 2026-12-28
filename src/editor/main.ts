@@ -6,7 +6,7 @@
  * The desktop build sets __DESKTOP__, so it leaves Pyodide out of its bundle entirely.
  *
  * Before the editor builds itself, it picks its language (i18n/index.ts) and sets the page's
- * direction. Heebo carries the Hebrew letters, after Geist in the font stack, and its files load
+ * direction. Switching later goes through setLanguage, which the editor calls. Heebo carries the Hebrew letters, after Geist in the font stack, and its files load
  * only when Hebrew is shown.
  */
 
@@ -58,12 +58,12 @@ async function start(): Promise<{
 const { engine, storage, api } = await start();
 const lang = editorLanguage(location.search, storage, navigator.languages);
 applyLanguage(document, lang);
+void api?.set_language(lang);
 // A ?lang= link picks the language like the switch does, and leaves the address clean
 if (new URLSearchParams(location.search).has("lang")) {
   rememberLanguage(storage, lang);
   history.replaceState(null, "", location.pathname + location.hash);
 }
-void api?.set_language(lang);
 
 const root = document.getElementById("root") as HTMLElement;
 root.replaceChildren();
@@ -74,12 +74,16 @@ new Editor({
   root,
   base,
   samples,
-  site: lang === "he" ? `${base}he/` : base,
+  sites: { en: base, he: `${base}he/` },
   storage,
   fetchBytes: async (url) =>
     new Uint8Array(await (await fetch(url)).arrayBuffer()),
   reduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   mac: /Mac|iPhone|iPad/.test(navigator.userAgent),
   lang,
-  reload: () => location.reload(),
+  setLanguage: (next) => {
+    applyLanguage(document, next);
+    rememberLanguage(storage, next);
+    void api?.set_language(next);
+  },
 });

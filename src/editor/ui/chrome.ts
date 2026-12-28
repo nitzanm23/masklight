@@ -49,6 +49,11 @@ export class Chrome {
     this.viewBar = this.buildViewBar();
   }
 
+  /** Moves the focus to a button by its command name */
+  focus(name: string): void {
+    this.buttons.get(name)?.focus();
+  }
+
   /** Turns a button on or off by its command name */
   enable(name: string, on: boolean): void {
     const button = this.buttons.get(name);

@@ -76,6 +76,11 @@ export class Panel {
     this.element.append(this.tabs, this.body);
   }
 
+  /** The tab open on a phone */
+  get currentTab(): PanelTab {
+    return this.tab;
+  }
+
   /** On a phone the panel shows one block at a time, chosen with the tabs */
   showTab(tab: PanelTab): void {
     this.tab = tab;

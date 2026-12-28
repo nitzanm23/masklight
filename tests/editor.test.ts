@@ -8,7 +8,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Editor } from "../src/editor/editor";
-import { LANG_KEY, applyLanguage, type Lang } from "../src/i18n";
+import { applyLanguage, type Lang } from "../src/i18n";
 import type { Engine, Opened } from "../src/editor/engine/types";
 import type { MaskDocument, Region } from "../src/editor/model";
 
@@ -73,22 +73,22 @@ async function start(
   document.body.innerHTML = '<div id="root"></div>';
   applyLanguage(document, lang);
   const fake = fakeEngine(kind);
-  const reload = vi.fn();
+  const setLanguage = vi.fn((next: Lang) => applyLanguage(document, next));
   new Editor({
     engine: fake.engine,
     root: document.getElementById("root") as HTMLElement,
     base: "/",
     samples: [{ id: "person", label: "Portrait", width: 853, height: 1280 }],
-    site: "/",
+    sites: { en: "/", he: "/he/" },
     storage,
     fetchBytes: async () => new Uint8Array([1]),
     reduceMotion: true,
     mac: false,
     lang,
-    reload,
+    setLanguage,
   });
   await flush();
-  return { ...fake, reload };
+  return { ...fake, setLanguage };
 }
 
 const $ = <T extends Element = HTMLElement>(selector: string) =>
@@ -324,13 +324,11 @@ describe("the editor in Hebrew", () => {
     );
   });
 
-  it("switches language from More, storing the pick and opening the editor again", async () => {
-    const stored = new Map<string, string>();
-    const storage = {
-      getItem: (key: string) => stored.get(key) ?? null,
-      setItem: (key: string, value: string) => void stored.set(key, value),
-    };
-    const { reload } = await start("browser", "en", storage);
+  it("switches language from More in place, keeping the photo, its edits and their history", async () => {
+    const { previews, setLanguage } = await start("browser", "en");
+    await openSample();
+    $<HTMLButtonElement>('[data-key="add:blur"]').click();
+    await flush();
     $<HTMLButtonElement>(".bar-button.more").click();
     await flush(2);
     const item = $<HTMLButtonElement>('dialog button[value="language"]');
@@ -338,24 +336,40 @@ describe("the editor in Hebrew", () => {
     expect(item.lang).toBe("he");
     item.click();
     await flush(2);
-    expect(stored.get(LANG_KEY)).toBe("he");
-    expect(reload).toHaveBeenCalledOnce();
+
+    // No question about unsaved edits: nothing is lost
+    expect($("dialog[open]")).toBeNull();
+    expect(setLanguage).toHaveBeenCalledWith("he");
+    expect(document.documentElement.dir).toBe("rtl");
+    expect($(".bar-button.export").getAttribute("aria-label")).toBe("ייצוא");
+    expect($(".doc-title .name").textContent).toBe("person.webp");
+    expect($(".layer .meta").textContent).toContain("מחוץ לאזור אחד");
+    expect($(".stage .photo").getAttribute("alt")).toBe(
+      "person.webp, עם העריכות",
+    );
+    expect(document.activeElement).toBe($(".bar-button.more"));
+    expect(app().classList.contains("unsaved")).toBe(true);
+
+    // The history came along: undo removes the layer added before the switch
+    press("z", { ctrlKey: true });
+    await flush();
+    expect(previews.at(-1)?.layers).toHaveLength(0);
   });
 
-  it("asks before a switch would lose unsaved edits", async () => {
-    const { reload } = await start("browser", "he");
-    await openSample();
-    $<HTMLButtonElement>('[data-key="add:blur"]').click();
-    await flush();
-    $<HTMLButtonElement>(".bar-button.more").click();
-    await flush(2);
-    expect($('dialog button[value="language"]').textContent).toBe("English");
-    $<HTMLButtonElement>('dialog button[value="language"]').click();
-    await flush(2);
-    expect($("dialog[open] h2").textContent).toBe("לבטל את העריכות?");
-    $<HTMLButtonElement>('dialog[open] button[value="keep"]').click();
-    await flush(2);
-    expect(reload).not.toHaveBeenCalled();
+  it("switches back, with one set of controls on the page", async () => {
+    await start("browser", "he");
+    for (const label of ["English", "עברית"]) {
+      $<HTMLButtonElement>(".bar-button.more").click();
+      await flush(2);
+      expect($('dialog button[value="language"]').textContent).toBe(label);
+      $<HTMLButtonElement>('dialog button[value="language"]').click();
+      await flush(2);
+    }
+    expect(document.documentElement.lang).toBe("he");
+    expect(document.querySelectorAll(".bar-button.more")).toHaveLength(1);
+    expect(document.querySelectorAll(".panel")).toHaveLength(1);
+    expect(document.querySelectorAll(".welcome")).toHaveLength(1);
+    expect($(".welcome h2").textContent).toBe("פתחו תמונה כדי להתחיל");
   });
 
   it("shows the engine's known errors in Hebrew", async () => {

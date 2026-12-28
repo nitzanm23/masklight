@@ -77,7 +77,7 @@ export class Stage {
 
   private doc: MaskDocument | null = null;
   private selected: string | null = null;
-  private tool: Tool = "select";
+  private currentTool: Tool = "select";
   /** Null while the photo fits the stage */
   private zoom: number | null = null;
   private comparing = false;
@@ -167,7 +167,7 @@ export class Stage {
   }
 
   setTool(tool: Tool): void {
-    this.tool = tool;
+    this.currentTool = tool;
     this.element.dataset.tool = tool;
   }
 
@@ -179,6 +179,22 @@ export class Stage {
 
   get isComparing(): boolean {
     return this.comparing;
+  }
+
+  get tool(): Tool {
+    return this.currentTool;
+  }
+
+  /** Whether the photo fits the window, rather than a zoom of its own */
+  get fitted(): boolean {
+    return this.zoom === null;
+  }
+
+  /** Writes the stage's own words again, after the language changed */
+  relabel(name: string): void {
+    this.seam.setAttribute("aria-label", t().stage.compare);
+    if (this.doc) this.photo.alt = t().stage.photo(name);
+    this.updateSeam();
   }
 
   zoomStep(direction: 1 | -1): void {
@@ -327,7 +343,7 @@ export class Stage {
     const reach = REACH / this.scale;
     this.overlay.setPointerCapture(event.pointerId);
 
-    if (this.tool !== "select") {
+    if (this.currentTool !== "select") {
       this.drag = { kind: "draw", start: point, screen, moved: false };
       return;
     }
@@ -372,7 +388,7 @@ export class Stage {
   private move(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || !this.doc) {
-      if (this.doc && this.tool === "select") this.hover(event);
+      if (this.doc && this.currentTool === "select") this.hover(event);
       return;
     }
     const point = this.point(event);
@@ -400,7 +416,7 @@ export class Stage {
     } else if (drag.kind === "draw") {
       const box = boxFromDrag(drag.start, point, event.shiftKey);
       this.sketch = this.shape(
-        { id: "", shape: this.tool as Shape, feather: 0, ...box },
+        { id: "", shape: this.currentTool as Shape, feather: 0, ...box },
         box,
         "sketch",
       );
@@ -418,7 +434,7 @@ export class Stage {
       this.sketch = null;
       const box = boxFromDrag(drag.start, this.point(event), event.shiftKey);
       if (box.width >= MIN_SIDE && box.height >= MIN_SIDE)
-        this.events.draw(this.tool as Shape, roundBox(box));
+        this.events.draw(this.currentTool as Shape, roundBox(box));
       else this.drawRegions();
     }
   }
