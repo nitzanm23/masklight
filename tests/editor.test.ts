@@ -312,6 +312,9 @@ describe("the editor in Hebrew", () => {
     expect($(".bar-button.export").getAttribute("aria-label")).toBe("ייצוא");
     expect($(".sample span").textContent).toBe("דיוקן");
     await openSample();
+    expect($(".stage .photo").getAttribute("alt")).toBe(
+      "person.webp, עם העריכות",
+    );
     expect($('[data-key="add:grayscale"]').textContent).toBe("שחור־לבן");
     $<HTMLButtonElement>('[data-key="add:brightness"]').click();
     await flush();

@@ -137,7 +137,7 @@ export class Stage {
     this.doc = doc;
     this.selected = null;
     this.overlay.setAttribute("viewBox", `0 0 ${doc.width} ${doc.height}`);
-    this.photo.alt = `${name}, with the edits`;
+    this.photo.alt = t().stage.photo(name);
     this.zoom = null;
     this.comparing = false;
     this.element.classList.remove("comparing");

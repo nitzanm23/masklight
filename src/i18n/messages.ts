@@ -108,7 +108,11 @@ export interface Messages {
     addEffect: string;
   };
   formats: Record<"png" | "jpeg" | "webp", string>;
-  stage: { compare: string; split(percent: number): string };
+  stage: {
+    compare: string;
+    split(percent: number): string;
+    photo(name: string): string;
+  };
   editor: {
     pythonFailed(reason: string): string;
     discardTitle: string;
@@ -282,6 +286,7 @@ export const en: Messages = {
   stage: {
     compare: "Before and after",
     split: (percent) => `Original on the left ${percent}% of the photo`,
+    photo: (name) => `${name}, with the edits`,
   },
   editor: {
     pythonFailed: (reason) => `Python could not start: ${reason}`,
@@ -464,6 +469,7 @@ export const he: Messages = {
   stage: {
     compare: "לפני ואחרי",
     split: (percent) => `המקור מוצג ב־${percent}% השמאליים של התמונה`,
+    photo: (name) => `${name}, עם העריכות`,
   },
   editor: {
     pythonFailed: (reason) => `לא ניתן היה להפעיל את Python: ${reason}`,
