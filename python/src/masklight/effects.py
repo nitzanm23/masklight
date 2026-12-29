@@ -89,7 +89,8 @@ def check_amount(effect: str, amount: object) -> int:
 
 def to_bytes(values: npt.NDArray[np.floating]) -> Image:
     """Round to the nearest whole value and keep it between 0 and 255."""
-    return np.clip(np.rint(values), 0, 255).astype(np.uint8)
+    # The array methods keep their types under NumPy 2.6, where np.rint and np.clip give Any.
+    return values.round().clip(0, 255).astype(np.uint8)
 
 
 def box_blur(image: Image, radius: int) -> Image:
