@@ -273,7 +273,7 @@ The first run downloads Pyodide's NumPy, Pillow and OpenCV wheels from jsDelivr 
 
 ### CI, deployment & releases
 
-Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with two jobs. The Python job runs Ruff, mypy and pytest on Python 3.12 and 3.14, and checks the editor's list of sample photos. The site job runs `npm run check`, the production build with `DEPLOY_BASE=/masklight/`, the desktop build, `html-validate` on both pages, and Lighthouse CI. Pushes to `main` that pass both publish that same `dist/` folder to GitHub Pages.
+Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with two jobs. The Python job runs Ruff, mypy and pytest on Python 3.12 and 3.14, and checks the editor's list of sample photos. The site job runs `npm run check`, the production build with `DEPLOY_BASE=/masklight/`, the desktop build, `html-validate` on both pages, and Lighthouse CI, which fails the run if Accessibility, Best Practices, or SEO drop below 95, if Performance drops below 80 on the median of three runs, or if a page's JavaScript outgrows its budget. Pushes to `main` that pass both publish that same `dist/` folder to GitHub Pages.
 
 A version tag runs [`release.yml`](.github/workflows/release.yml), which builds, self-tests and packs the app on three runners and publishes a GitHub release. To release, raise the version in `python/pyproject.toml`, `python/src/masklight/__init__.py` and `package.json` (a test checks they match), then:
 
