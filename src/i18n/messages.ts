@@ -2,7 +2,7 @@
  * MaskLight: everything the editor says, in English and Hebrew.
  *
  * The editor builds its controls in code, so all of its words live here: the bars, the panel,
- * the welcome card, the dialogs and the messages. Messages that take values are functions, so
+ * the welcome card, the dialogs, and the messages. Messages that take values are functions, so
  * TypeScript checks that both languages take the same values and that neither misses one.
  *
  * The Python engine writes its errors in English. fromEngine() turns the ones a person can meet

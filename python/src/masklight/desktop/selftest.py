@@ -1,6 +1,6 @@
 """A check of the packaged app that needs no window: the release workflow runs it on each build.
 
-It opens a bundled sample photo, finds its face, renders an edit and exports it, the same calls
+It opens a bundled sample photo, finds its face, renders an edit, and exports it, the same calls
 the editor makes. A missing file in the installer, such as OpenCV's cascade files or the built
 editor, fails here instead of on someone's computer.
 """

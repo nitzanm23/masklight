@@ -58,7 +58,7 @@ strict = true
 python_version = "3.12"
 files = ["src", "tests"]
 
-# OpenCV, Pillow and pywebview ship without complete type information.
+# OpenCV, Pillow, and pywebview ship without complete type information.
 [[tool.mypy.overrides]]
 module = ["cv2", "cv2.*", "webview", "webview.*", "AppKit", "Foundation"]
 ignore_missing_imports = true

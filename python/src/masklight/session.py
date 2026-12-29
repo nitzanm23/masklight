@@ -36,7 +36,7 @@ LIBRARIES = {"numpy": "numpy", "pillow": "PIL", "opencv": "cv2"}
 
 
 def versions() -> dict[str, str]:
-    """The versions of Python, MaskLight and each library that is installed.
+    """The versions of Python, MaskLight, and each library that is installed.
 
     In the browser OpenCV is installed only for the first face search, so it is left out until
     then instead of being loaded just to read its version.
@@ -141,7 +141,7 @@ class Session:
 
     # --- Saving ---
     def export(self, document: object, fmt: Format = "png") -> bytes:
-        """The full-size photo with every edit, as a PNG, JPEG or WebP file."""
+        """The full-size photo with every edit, as a PNG, JPEG, or WebP file."""
         photo = self._require()
         return encode(render(photo.image, self._document(document)), fmt)
 

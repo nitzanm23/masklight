@@ -2,7 +2,7 @@
  * MaskLight: the settings the editor remembers between visits.
  *
  * Only the last export format, stored under masklight:settings:v1. The language has a key of
- * its own (i18n/index.ts). Storage can be missing, full or blocked (some private windows), so
+ * its own (i18n/index.ts). Storage can be missing, full, or blocked (some private windows), so
  * reading falls back to the defaults and writing fails quietly.
  */
 

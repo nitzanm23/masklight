@@ -85,7 +85,7 @@ def from_text(text: str) -> bytes:
 
 
 class DesktopApi:
-    """The engine Session, plus what only a desktop app can do: dialogs, files and folders.
+    """The engine Session, plus what only a desktop app can do: dialogs, files, and folders.
 
     pywebview answers each call from JavaScript on a new thread, so two calls could arrive at
     the same moment, such as a preview while a project is saving. The lock makes them take turns,

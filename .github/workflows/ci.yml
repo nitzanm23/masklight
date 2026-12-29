@@ -88,7 +88,7 @@ jobs:
         run: npm ci
 
       # Type check, ESLint, Prettier, and the tests. Any failure stops the deploy. Before the tests,
-      # npm copies Pyodide into public/python/ and downloads its NumPy, Pillow and OpenCV wheels.
+      # npm copies Pyodide into public/python/ and downloads its NumPy, Pillow, and OpenCV wheels.
       - name: Run checks and tests
         run: npm run check
 

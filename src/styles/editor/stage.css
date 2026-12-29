@@ -3,7 +3,7 @@
  * after seam.
  *
  * stage.ts builds these elements itself, outside React, so they are styled here by class. The
- * editor's root sets the sizes they use (--gap, --bar, --rail, --panel and --sheet).
+ * editor's root sets the sizes they use (--gap, --bar, --rail, --panel, and --sheet).
  */
 
 /* ========== STAGE ========== */

@@ -6,7 +6,7 @@
  * as it starts (editorLanguage): a ?lang= in its address first (the Hebrew page's links carry
  * ?lang=he), then a language picked before, then the browser's first language.
  *
- * Every pick is kept under one key, shared by the page, the editor and the small script in the
+ * Every pick is kept under one key, shared by the page, the editor, and the small script in the
  * English page's head, so picking Hebrew in the editor also opens the Hebrew page next time.
  * lang.ts holds what the product page needs too, and this file adds the editor's messages.
  */

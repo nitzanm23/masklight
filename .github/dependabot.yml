@@ -16,7 +16,7 @@ updates:
       # Node types follow the Node version the project runs on (.nvmrc), not the newest Node.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # Pyodide and its NumPy, Pillow and OpenCV wheels (scripts/prepare-python.mjs) are updated
+      # Pyodide and its NumPy, Pillow, and OpenCV wheels (scripts/prepare-python.mjs) are updated
       # together, by hand.
       - dependency-name: "pyodide"
   - package-ecosystem: pip

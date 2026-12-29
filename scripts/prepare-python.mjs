@@ -4,7 +4,7 @@
  *
  * - Pyodide (Python compiled to WebAssembly) is copied from node_modules, with its shared memory
  *   made on first use (scripts/lazy-memory.mjs).
- * - NumPy, Pillow and OpenCV are Pyodide's own builds of them. They are downloaded once from
+ * - NumPy, Pillow, and OpenCV are Pyodide's own builds of them. They are downloaded once from
  *   Pyodide's package host and checked against the SHA-256 in pyodide-lock.json, the list that
  *   ships with this exact Pyodide version.
  *

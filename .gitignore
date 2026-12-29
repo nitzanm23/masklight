@@ -33,7 +33,7 @@ __pycache__/
 .ruff_cache/
 build/
 
-# Built by scripts/prepare-python.mjs: Pyodide and its NumPy, Pillow and OpenCV wheels
+# Built by scripts/prepare-python.mjs: Pyodide and its NumPy, Pillow, and OpenCV wheels
 public/python/
 
 # Built by npm run build:desktop: the editor inside the desktop app

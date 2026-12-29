@@ -65,7 +65,7 @@ interface Drag {
   moved: boolean;
 }
 
-/** The photo, its regions, the drawing tools and the before and after seam. */
+/** The photo, its regions, the drawing tools, and the before and after seam. */
 export class Stage {
   readonly element: HTMLElement;
   private scroller: HTMLElement;

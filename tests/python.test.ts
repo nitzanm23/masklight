@@ -2,7 +2,7 @@
  * MaskLight: Pyodide tests.
  *
  * Runs the masklight package inside Pyodide, in Node, the way the web app's worker does: the
- * same Pyodide files, the same NumPy, Pillow and OpenCV builds, the package's .py files written
+ * same Pyodide files, the same NumPy, Pillow, and OpenCV builds, the package's .py files written
  * into Python's file system, and the worker's own glue code. Needs public/python/ (npm test
  * prepares it first).
  */

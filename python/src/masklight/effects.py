@@ -1,7 +1,7 @@
 """The eight effects, written by hand with NumPy arrays.
 
-Blur, pixelate, negative and brightness come from HaarLine, where the notebook builds them step
-by step. Grayscale, sepia, contrast and saturation are new here. No filter from OpenCV or Pillow
+Blur, pixelate, negative, and brightness come from HaarLine, where the notebook builds them step
+by step. Grayscale, sepia, contrast, and saturation are new here. No filter from OpenCV or Pillow
 is used: each effect computes the whole image at once with array math, and the renderer keeps
 the new pixels only where a layer's mask says so.
 
@@ -26,7 +26,7 @@ Effect = Literal[
 
 @dataclass(frozen=True)
 class Setting:
-    """What the slider shows for an effect: its range, its starting value and its unit."""
+    """What the slider shows for an effect: its range, its starting value, and its unit."""
 
     label: str
     low: int
@@ -143,7 +143,7 @@ def grayscale(image: Image, amount: int) -> Image:
     return to_bytes(pixels + (gray - pixels) * mix)
 
 
-# The classic sepia matrix: each output channel is a weighted sum of red, green and blue.
+# The classic sepia matrix: each output channel is a weighted sum of red, green, and blue.
 SEPIA = np.array(
     [[0.393, 0.769, 0.189], [0.349, 0.686, 0.168], [0.272, 0.534, 0.131]], dtype=np.float32
 )

@@ -76,7 +76,7 @@ jobs:
       - name: Build the app (PyInstaller)
         run: pyinstaller --noconfirm packaging/masklight.spec
 
-      # Opens a sample, finds its face, renders and exports, with no window. Fails if the build
+      # Opens a sample, finds its face, renders, and exports, with no window. Fails if the build
       # is missing a file, such as the editor or OpenCV's cascades.
       - name: Self-test the app (macOS)
         if: runner.os == 'macOS'

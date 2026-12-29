@@ -1,7 +1,7 @@
 /**
  * MaskLight: document and history tests.
  *
- * The document changes the editor makes: ids, regions, layers and their descriptions.
+ * The document changes the editor makes: ids, regions, layers, and their descriptions.
  */
 
 import { describe, expect, it } from "vitest";

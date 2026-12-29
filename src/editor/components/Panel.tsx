@@ -49,7 +49,7 @@ function Thumb({ src, className }: { src?: string; className: string }) {
 }
 
 // --- Regions ---
-/** One region: its row, and while it is selected, its shape, soft edge and removal. */
+/** One region: its row, and while it is selected, its shape, soft edge, and removal. */
 function RegionItem({ doc, region }: { doc: MaskDocument; region: Region }) {
   const store = useStore();
   const words = t().panel;

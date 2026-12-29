@@ -160,7 +160,7 @@ const DRAWN_FEATHER = 15;
 // How long a preview may take before the stage shows that it is working, in milliseconds.
 const SLOW = 180;
 
-/** The editor's state and commands, joined to the engine, the stage and the history. */
+/** The editor's state and commands, joined to the engine, the stage, and the history. */
 export class EditorStore {
   readonly stage: Stage;
   readonly options: EditorOptions;
@@ -777,7 +777,7 @@ export class EditorStore {
   // --- Language ---
   /**
    * Switches to the other language in place. The components render again from the same
-   * snapshot in the new language, so the photo, the edits, their history, the zoom and the open
+   * snapshot in the new language, so the photo, the edits, their history, the zoom, and the open
    * tab all stay as they were, and nothing is asked.
    */
   switchLanguage(): void {
@@ -788,7 +788,7 @@ export class EditorStore {
   }
 
   // --- Keyboard and drops ---
-  /** Turns a key press into a command, unless a dialog, a menu or a control already took it. */
+  /** Turns a key press into a command, unless a dialog, a menu, or a control already took it. */
   keydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || this.state.dialog) return;
     if (
