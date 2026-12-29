@@ -278,7 +278,7 @@ Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with two j
 A version tag runs [`release.yml`](.github/workflows/release.yml), which builds, self-tests and packs the app on three runners and publishes a GitHub release. To release, raise the version in `python/pyproject.toml`, `python/src/masklight/__init__.py` and `package.json` (a test checks they match), then:
 
 ```bash
-git tag -s v1.2.0 -m "MaskLight 1.2.0" && git push origin v1.2.0
+git tag -s v1.3.0 -m "MaskLight 1.3.0" && git push origin v1.3.0
 ```
 
 Dependabot opens grouped monthly updates for npm, pip, and the workflows' actions.
