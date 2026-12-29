@@ -62,7 +62,7 @@ All of it is one Python package. The [desktop app](#-getting-started) shows a Ty
 2. **Shape the regions:** Drag a region to move it, or drag one of its eight handles to resize it. In the panel, switch it between an ellipse and a rectangle and set its **Soft edge**. Draw more with the rectangle and ellipse tools (Shift draws a circle or a square), or press **Find faces** again.
 3. **Stack the layers:** Choose an effect under **Add an effect**. It starts outside the regions at its usual amount. Set the **Amount**, choose **Outside**, **Inside** or **Everywhere**, pick which regions it uses, hide it, or move it up and down. The top layer is drawn last.
 4. **Look closer and compare:** The view bar zooms in and out, and its fit button switches between fitting the photo to the window and its actual size (0 and 1). **Compare** (or C) shows the original photo under a seam of light. Drag the seam, or move it with the arrow keys.
-5. **Save and export:** **Save** writes a `.masklight` project with the untouched photo inside. **Export** draws every visible layer on the full-size photo as PNG, JPEG or WebP.
+5. **Save and export:** **Save** writes a `.masklight` project with the untouched photo inside. **Export** draws every visible layer on the full-size photo as PNG, JPEG, or WebP.
 6. **A folder at a time (desktop):** **More → Edit a folder of photos** applies this photo's layers to every photo in a folder, finding the faces in each one or keeping your regions scaled to each photo's size.
 
 ---
@@ -71,16 +71,16 @@ All of it is one Python package. The [desktop app](#-getting-started) shows a Ty
 
 - **Faces found for you:** Four Haar cascades from OpenCV (human face, human profile, cat face, cat face extended) run on every photo, and the strongest match wins. Each face becomes an ellipse a little larger and taller than the box OpenCV found, with a soft edge.
 - **Soft regions:** Every region fades in from its edge over a distance you choose, so an effect never stops at a hard line. Overlapping regions join.
-- **Eight effects, written by hand:** Blur, pixelate, black and white, sepia, brightness, contrast, saturation and negative are NumPy array math. No effect comes from an image library.
-- **Layers:** Up to 32, each with its own effect, amount, area, regions and visibility. They draw in order, so black and white over a blur is not the same as a blur over black and white.
+- **Eight effects, written by hand:** Blur, pixelate, black and white, sepia, brightness, contrast, saturation, and negative are NumPy array math. No effect comes from an image library.
+- **Layers:** Up to 32, each with its own effect, amount, area, regions, and visibility. They draw in order, so black and white over a blur is not the same as a blur over black and white.
 - **Undo for everything:** Every change is one step, and a whole slider drag or region drag is one step too.
 - **Projects:** A `.masklight` file is a ZIP with the original photo, byte for byte, and the edits as JSON. Double-click one to open it in the desktop app.
 - **Full-size export:** Editing uses a copy 1280 pixels on its long side, so sliders answer at once. Export draws the same layers on the full photo, with every distance scaled to match.
 - **Batch editing:** The desktop app edits a whole folder with one photo's layers and reports each photo as it goes. The `masklight batch` command does the same in a script.
 - **The same editor everywhere:** The desktop app and the web app are one TypeScript page. Only the engine behind it changes.
 - **Liquid Glass design:** Floating glass panels blur and tint a glow made from the photo's own colors, so the window takes on the color of each photo.
-- **English and Hebrew:** The product page, the web app and the desktop app all come in both languages, with a Hebrew product page at [`/he/`](https://nitzanm23.github.io/masklight/he/) and a right to left editor. A first visit follows the browser's or the system's language, a language picked in the header or in More is remembered, switching in More keeps the open photo with its edits and their history, and the Windows installer speaks Hebrew on a Hebrew Windows.
-- **Accessible:** Real buttons, sliders and radio groups, keyboard shortcuts for every tool, regions you can move with the arrow keys, visible focus, and reduced motion respected.
+- **English and Hebrew:** The product page, the web app, and the desktop app all come in both languages, with a Hebrew product page at [`/he/`](https://nitzanm23.github.io/masklight/he/) and a right to left editor. A first visit follows the browser's or the system's language, a language picked in the header or in More is remembered, switching in More keeps the open photo with its edits and their history, and the Windows installer speaks Hebrew on a Hebrew Windows.
+- **Accessible:** Real buttons, sliders, and radio groups, keyboard shortcuts for every tool, regions you can move with the arrow keys, visible focus, and reduced motion respected.
 
 ---
 
@@ -96,12 +96,12 @@ All of it is one Python package. The [desktop app](#-getting-started) shows a Ty
 - **One build, two engines:** The desktop build sets `__DESKTOP__`, so Vite leaves Pyodide out of the desktop app completely, and the website's build leaves out the pywebview code.
 - **Installers built in CI:** On a version tag, GitHub Actions builds the app with PyInstaller on macOS (Apple silicon and Intel) and Windows, runs `--self-test` on each build (open a sample, find its face, render, export), then makes the `.dmg` images and an Inno Setup installer and publishes a release.
 - **Haar cascades need OpenCV 4:** OpenCV 5 removed `CascadeClassifier`, so `masklight[full]` pins OpenCV below 5.
-- **Self-hosted Python for the web:** Pyodide comes from npm, and the NumPy, Pillow and OpenCV wheels are checked against the SHA-256 in Pyodide's lock file, then served from the site itself. OpenCV (11 MB) loads only for the first face search.
+- **Self-hosted Python for the web:** Pyodide comes from npm, and the NumPy, Pillow, and OpenCV wheels are checked against the SHA-256 in Pyodide's lock file, then served from the site itself. OpenCV (11 MB) loads only for the first face search.
 - **React over an imperative stage:** The editor's state and commands live in one store (`store.ts`), which publishes an immutable snapshot after every change. The React components read it through `useSyncExternalStore` and render nothing else, so what the screen shows is always the document. The stage stays outside React: it draws the photo and its regions with pointer math of its own, and the store tells it what to show.
-- **shadcn/ui on the editor's own look:** The rows of regions and layers are an accordion, the segmented buttons a toggle group, the sliders, tabs, dialogs and the More menu Radix primitives, so arrow keys, focus and screen reader names come with them. Their styles are rewritten in Tailwind on the same tokens as the product page, so the editor looks exactly as it did before React.
+- **shadcn/ui on the editor's own look:** The rows of regions and layers are an accordion, the segmented buttons a toggle group, the sliders, tabs, dialogs and the More menu Radix primitives, so arrow keys, focus, and screen reader names come with them. Their styles are rewritten in Tailwind on the same tokens as the product page, so the editor looks exactly as it did before React.
 - **One page source, typed messages:** `index.html` is the English product page and marks its text with `data-i18n` keys. A Vite plugin (`scripts/hebrew-page.ts`) builds `/he/` from the finished English page with the Hebrew from `src/i18n/page-he.ts`, sets it right to left, and fails the build if a key has no Hebrew. The editor renders its words from typed English and Hebrew catalogs (`src/i18n/messages.ts`), so TypeScript checks that both languages take the same values. Switching language is one more render.
 - **The engine stays in English:** Python writes its errors in English, for the command line and the package. The editor translates the ones a person can meet, and a test fails if Python stops writing one of them word for word.
-- **Right to left by logical sides:** The editor's panels swap sides through Tailwind's `start-` and `end-` utilities, and Radix's direction provider turns the sliders, menus and arrow keys around, while the photo, its regions and the compare seam stay left to right. Signed amounts such as "-35" are isolated so they keep their order in Hebrew. Heebo follows Geist in the font stack and downloads only where Hebrew shows.
+- **Right to left by logical sides:** The editor's panels swap sides through Tailwind's `start-` and `end-` utilities, and Radix's direction provider turns the sliders, menus and arrow keys around, while the photo, its regions, and the compare seam stay left to right. Signed amounts such as "-35" are isolated so they keep their order in Hebrew. Heebo follows Geist in the font stack and downloads only where Hebrew shows.
 - **Settings that last in the desktop app:** pywebview's local server starts on a new port each launch, and the web view's storage belongs to the address, so the desktop app keeps the editor's settings (the language, the export format) in a file in the user's settings folder, through `DesktopApi`. Its file dialogs name their file types in the editor's language.
 - **A quiet console:** Pyodide makes a shared memory as it loads, for a sleep this project never uses, and browsers warn about that on any site that isn't cross-origin isolated, which GitHub Pages can't be. The build changes that one line so the memory is made on first use (`scripts/lazy-memory.mjs`, with a test).
 
@@ -128,20 +128,20 @@ flowchart LR
 | `src/components/ui/`            | shadcn/ui components on Radix, restyled with Tailwind in the editor's look    | Desktop app, browser  |
 | `src/editor/engine/`            | The engine interface, its desktop and browser classes, and the Pyodide worker | Desktop app, browser  |
 | `src/i18n/`                     | The language machinery, the editor's messages, the Hebrew product page text   | Desktop app, browser  |
-| `src/site/`                     | The product page's before and after, its Menu button and its download button  | Browser               |
+| `src/site/`                     | The product page's before and after, its Menu button, and its download button | Browser               |
 | `packaging/`                    | The PyInstaller spec, app icons, the Windows installer, the macOS disk image  | GitHub Actions        |
 | `scripts/`                      | The Hebrew product page, the Python runtime, the sample photos, build checks  | Node.js, Python       |
 
 ### Moving the editor to React (1.3.0)
 
-Up to 1.2.0 the editor was plain TypeScript: an `Editor` class built every control with a small `h()` helper, and rebuilt or patched them by hand after each change. That worked, but the editor had become an app, with a panel, menus, dialogs, two layouts and two languages, which is where teams reach for a component library. In 1.3.0 the interface moved to React, Tailwind CSS and shadcn/ui, in steps that kept it working:
+Up to 1.2.0 the editor was plain TypeScript: an `Editor` class built every control with a small `h()` helper, and rebuilt or patched them by hand after each change. That worked, but the editor had become an app, with a panel, menus, dialogs, two layouts, and two languages, which is where teams reach for a component library. In 1.3.0 the interface moved to React, Tailwind CSS, and shadcn/ui, in steps that kept it working:
 
 1. **The state left the DOM.** The `Editor` class became `EditorStore`, with the same commands and the same history, and a snapshot for the components to render.
 2. **The controls became components,** one for each part of the window, built on shadcn/ui and Radix for keyboard and screen reader behavior.
 3. **The styles moved to Tailwind** on the existing design tokens, checked against screenshots of the old editor in English and Hebrew, on a wide screen and a phone.
 4. **The tests followed the person, not the markup.** The editor tests now find controls by role and name with Testing Library, so they would survive another rewrite.
 
-The engines, the model, the history, the geometry, the stage, the keyboard shortcuts and all of the Python stayed as they were, with their tests. The product page is still plain TypeScript and CSS, since it is a static page.
+The engines, the model, the history, the geometry, the stage, the keyboard shortcuts, and all of the Python stayed as they were, with their tests. The product page is still plain TypeScript and CSS, since it is a static page.
 
 What changed for people: More opens as a menu under its button, the drop target speaks Hebrew too, and Compare turns off when another photo opens. The cost is in the download: the editor's JavaScript grows from about 20 KB to about 150 KB (gzipped), and Lighthouse's simulated mobile score for the editor page drops from 100 to about 95. Next to the Python runtime the web app then loads, which is several megabytes, the difference is small.
 
@@ -156,23 +156,23 @@ cd python && pytest    # the package and the desktop API
 npm test               # the editor, the pages, and the package inside Pyodide
 ```
 
-| File                                            | What it checks                                                                                                                                                                                                                                                          |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `python/tests/test_effects.py`                  | Blur and pixelate match plain loops pixel for pixel on a crop of a real photo. Every effect's range, zero and extremes                                                                                                                                                  |
-| `python/tests/test_regions.py`                  | Hard and soft edges, ellipses, regions past the edge of the photo, overlaps, inside and outside                                                                                                                                                                         |
-| `python/tests/test_document_and_render.py`      | Documents in both directions, readable errors for bad ones, layer order, chosen regions, hidden layers, preview scaling                                                                                                                                                 |
-| `python/tests/test_session_and_project.py`      | Opening, faces in pixels of the original, previews, exports, thumbnails, projects and damaged project files                                                                                                                                                             |
-| `python/tests/test_batch_and_cli.py`            | A folder with a broken file and hidden files, names never overwritten, faces or kept regions, every CLI command                                                                                                                                                         |
-| `python/tests/test_desktop.py`                  | The desktop API with fake dialogs: cancel, save then save again, export names, batch progress, versions, the self-test, settings that last, file types in Hebrew                                                                                                        |
-| `tests/python.test.ts`                          | The package inside Pyodide, in Node, with the web app's own wheels and glue code. The effect ranges match the editor's                                                                                                                                                  |
-| `tests/lazy-memory.test.ts`                     | The change to Pyodide's shared memory, made against the real Pyodide file                                                                                                                                                                                               |
-| `tests/editor.test.tsx`                         | The whole editor in happy-dom with a fake engine, found by role and name: faces, layers, undo, the slider's keys, a drag as one step, Delete, keys, saving, export, unsaved edits, the fit button, Home, About, Redo in More on a phone, Hebrew and the switch in place |
-| `tests/keys.test.ts`                            | Every keyboard shortcut on a Mac and elsewhere, keys left to text fields and buttons, the saved export format                                                                                                                                                           |
-| `tests/engines.test.ts`                         | The browser engine with a fake worker, and the desktop engine with a fake pywebview API, base64, batch progress and its settings                                                                                                                                        |
-| `tests/model.test.ts`, `tests/geometry.test.ts` | Ids, layers, regions, soft edges, history, hit testing, dragging, zoom, and the download platform                                                                                                                                                                       |
-| `tests/i18n.test.ts`                            | The Hebrew product page, the first visit script, how the editor picks its language, both catalogs, the engine's errors in Hebrew, the font preloads                                                                                                                     |
-| `tests/pages.test.ts`                           | Both pages' heads, icons, the download links, the footer, and the same version in all three places                                                                                                                                                                      |
-| `tests/menu.test.ts`                            | The Menu button on narrow screens: hidden without the script, opens with focus on the first link, closes on Escape, a link or a click outside                                                                                                                           |
+| File                                            | What it checks                                                                                                                                                                                                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `python/tests/test_effects.py`                  | Blur and pixelate match plain loops pixel for pixel on a crop of a real photo. Every effect's range, zero, and extremes                                                                                                                                                  |
+| `python/tests/test_regions.py`                  | Hard and soft edges, ellipses, regions past the edge of the photo, overlaps, inside and outside                                                                                                                                                                          |
+| `python/tests/test_document_and_render.py`      | Documents in both directions, readable errors for bad ones, layer order, chosen regions, hidden layers, preview scaling                                                                                                                                                  |
+| `python/tests/test_session_and_project.py`      | Opening, faces in pixels of the original, previews, exports, thumbnails, projects, and damaged project files                                                                                                                                                             |
+| `python/tests/test_batch_and_cli.py`            | A folder with a broken file and hidden files, names never overwritten, faces or kept regions, every CLI command                                                                                                                                                          |
+| `python/tests/test_desktop.py`                  | The desktop API with fake dialogs: cancel, save then save again, export names, batch progress, versions, the self-test, settings that last, file types in Hebrew                                                                                                         |
+| `tests/python.test.ts`                          | The package inside Pyodide, in Node, with the web app's own wheels and glue code. The effect ranges match the editor's                                                                                                                                                   |
+| `tests/lazy-memory.test.ts`                     | The change to Pyodide's shared memory, made against the real Pyodide file                                                                                                                                                                                                |
+| `tests/editor.test.tsx`                         | The whole editor in happy-dom with a fake engine, found by role and name: faces, layers, undo, the slider's keys, a drag as one step, Delete, keys, saving, export, unsaved edits, the fit button, Home, About, Redo in More on a phone, Hebrew, and the switch in place |
+| `tests/keys.test.ts`                            | Every keyboard shortcut on a Mac and elsewhere, keys left to text fields and buttons, the saved export format                                                                                                                                                            |
+| `tests/engines.test.ts`                         | The browser engine with a fake worker, and the desktop engine with a fake pywebview API, base64, batch progress, and its settings                                                                                                                                        |
+| `tests/model.test.ts`, `tests/geometry.test.ts` | Ids, layers, regions, soft edges, history, hit testing, dragging, zoom, and the download platform                                                                                                                                                                        |
+| `tests/i18n.test.ts`                            | The Hebrew product page, the first visit script, how the editor picks its language, both catalogs, the engine's errors in Hebrew, the font preloads                                                                                                                      |
+| `tests/pages.test.ts`                           | Both pages' heads, icons, the download links, the footer, and the same version in all three places                                                                                                                                                                       |
+| `tests/menu.test.ts`                            | The Menu button on narrow screens: hidden without the script, opens with focus on the first link, closes on Escape, a link, or a click outside                                                                                                                           |
 
 CI also runs Ruff and mypy in strict mode, and checks that the editor's list of sample photos matches `samples/`.
 
@@ -219,7 +219,7 @@ masklight/
 ├── tests/                  # Vitest tests
 ├── docs/                   # demo GIF, screenshots, signatures
 ├── public/                 # logo, icons, samples, before and after, social preview, manifest, sitemap
-└── .github/                # CI and release workflows, Dependabot, html-validate and Lighthouse settings
+└── .github/                # CI and release workflows, Dependabot, html-validate, and Lighthouse settings
 ```
 
 ---
@@ -258,7 +258,7 @@ npm ci
 npm run dev
 ```
 
-The first run downloads Pyodide's NumPy, Pillow and OpenCV wheels from jsDelivr into `public/python/` and checks each against its SHA-256. Then open the address Vite prints (usually `http://localhost:5173`), and `/app/` for the editor.
+The first run downloads Pyodide's NumPy, Pillow, and OpenCV wheels from jsDelivr into `public/python/` and checks each against its SHA-256. Then open the address Vite prints (usually `http://localhost:5173`), and `/app/` for the editor.
 
 | Command                             | Purpose                                                         |
 | ----------------------------------- | --------------------------------------------------------------- |
@@ -273,9 +273,9 @@ The first run downloads Pyodide's NumPy, Pillow and OpenCV wheels from jsDelivr 
 
 ### CI, deployment & releases
 
-Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with two jobs. The Python job runs Ruff, mypy and pytest on Python 3.12 and 3.14, and checks the editor's list of sample photos. The site job runs `npm run check`, the production build with `DEPLOY_BASE=/masklight/`, the desktop build, `html-validate` on both pages, and Lighthouse CI, which fails the run if Accessibility, Best Practices, or SEO drop below 95, if Performance drops below 80 on the median of three runs, or if a page's JavaScript outgrows its budget. Pushes to `main` that pass both publish that same `dist/` folder to GitHub Pages.
+Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with two jobs. The Python job runs Ruff, mypy, and pytest on Python 3.12 and 3.14, and checks the editor's list of sample photos. The site job runs `npm run check`, the production build with `DEPLOY_BASE=/masklight/`, the desktop build, `html-validate` on both pages, and Lighthouse CI, which fails the run if Accessibility, Best Practices, or SEO drop below 95, if Performance drops below 80 on the median of three runs, or if a page's JavaScript outgrows its budget. Pushes to `main` that pass both publish that same `dist/` folder to GitHub Pages.
 
-A version tag runs [`release.yml`](.github/workflows/release.yml), which builds, self-tests and packs the app on three runners and publishes a GitHub release. To release, raise the version in `python/pyproject.toml`, `python/src/masklight/__init__.py` and `package.json` (a test checks they match), then:
+A version tag runs [`release.yml`](.github/workflows/release.yml), which builds, self-tests, and packs the app on three runners and publishes a GitHub release. To release, raise the version in `python/pyproject.toml`, `python/src/masklight/__init__.py` and `package.json` (a test checks they match), then:
 
 ```bash
 git tag -s v1.3.0 -m "MaskLight 1.3.0" && git push origin v1.3.0
@@ -316,9 +316,9 @@ Dependabot opens grouped monthly updates for npm, pip, and the workflows' action
 
 ## 🙏 Credits & License
 
-- **Artwork:** The logo, icons and app icon are my own design.
-- **Sample photos:** The portrait, the astronaut, the dog and the cat are AI-generated images of my own, made for this project. No real person is shown.
-- **Libraries:** NumPy (BSD), OpenCV and its Haar cascades (Apache 2.0 and BSD, loaded from the OpenCV package, not copied here), Pillow (MIT-CMU), pywebview (BSD), PyInstaller (GPL 2.0 with an exception that allows any license for the apps it builds), Pyodide and its NumPy, Pillow and OpenCV builds (MPL 2.0, with each package's own license). One line of Pyodide is changed at build time by `scripts/lazy-memory.mjs`.
+- **Artwork:** The logo, icons, and app icon are my own design.
+- **Sample photos:** The portrait, the astronaut, the dog, and the cat are AI-generated images of my own, made for this project. No real person is shown.
+- **Libraries:** NumPy (BSD), OpenCV and its Haar cascades (Apache 2.0 and BSD, loaded from the OpenCV package, not copied here), Pillow (MIT-CMU), pywebview (BSD), PyInstaller (GPL 2.0 with an exception that allows any license for the apps it builds), Pyodide and its NumPy, Pillow, and OpenCV builds (MPL 2.0, with each package's own license). One line of Pyodide is changed at build time by `scripts/lazy-memory.mjs`.
 - **Fonts:** Geist and Heebo (OFL 1.1, self-hosted with [Fontsource](https://fontsource.org/)).
 - **License:** My own code is released under the [MIT License](LICENSE). Third-party assets above keep their own terms.
 

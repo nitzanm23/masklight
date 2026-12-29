@@ -215,7 +215,7 @@ export const en: Messages = {
   },
   welcome: {
     title: "Open a photo to start",
-    text: "MaskLight finds the faces for you. Then each layer blurs, pixelates or tones the photo inside the regions or outside them.",
+    text: "MaskLight finds the faces for you. Then each layer blurs, pixelates, or tones the photo inside the regions or outside them.",
     open: "Open a photo",
     drop: "or drop a photo or a .masklight project here",
     samples: "Or try a sample photo",
@@ -311,7 +311,7 @@ export const en: Messages = {
       "These layers go on every photo in a folder. You choose the folder with the photos, " +
       "then the folder for the results. The originals are not changed.",
     batchFaces: "Find the faces in each photo",
-    batchFacesNote: "For portraits, groups and pets",
+    batchFacesNote: "For portraits, groups, and pets",
     batchKeep: "Keep these regions",
     batchKeepNote: "Scaled to each photo's size",
     batchNoRegions: "This photo has no regions",
