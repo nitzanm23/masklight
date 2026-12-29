@@ -58,7 +58,8 @@ def test_base64_travels_both_ways() -> None:
 
 def test_a_chosen_photo_opens_and_a_cancelled_dialog_does_nothing() -> None:
     api = DesktopApi(FakeDialogs(SAMPLES / "dog.jpg", None))
-    assert api.choose_photo()["name"] == "dog.jpg"  # type: ignore[index]
+    opened = api.choose_photo()
+    assert opened is not None and opened["name"] == "dog.jpg"
     assert api.choose_photo() is None
 
 
@@ -114,7 +115,8 @@ def test_a_batch_reports_progress_for_each_photo(tmp_path: Path) -> None:
 
 def test_the_app_can_start_with_a_file() -> None:
     api = DesktopApi(FakeDialogs(), start_with=SAMPLES / "cat.jpg")
-    assert api.startup()["name"] == "cat.jpg"  # type: ignore[index]
+    started = api.startup()
+    assert started is not None and started["name"] == "cat.jpg"
     assert api.startup() is None
 
 
