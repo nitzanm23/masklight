@@ -5,21 +5,18 @@
  * editor talks to the app's Python. On the website it starts Python in a Web Worker instead.
  * The desktop build sets __DESKTOP__, so it leaves Pyodide out of its bundle entirely.
  *
- * Before the editor builds itself, it picks its language (i18n/index.ts) and sets the page's
- * direction. Switching later goes through setLanguage, which the editor calls. Heebo carries the
+ * Before the editor renders, it picks its language (i18n/index.ts) and sets the page's
+ * direction. Switching later goes through setLanguage, which the store calls. Heebo carries the
  * Hebrew letters, after Geist in the font stack, and its files load only when Hebrew is shown.
+ * React then takes over the root, in place of the start-up screen app/index.html shows.
  */
 
 import "@fontsource-variable/geist";
 import "@fontsource-variable/heebo";
-import "../styles/tokens.css";
-import "../styles/base.css";
-import "../styles/editor/layout.css";
-import "../styles/editor/stage.css";
-import "../styles/editor/panel.css";
-import "../styles/editor/dialogs.css";
-// Last, so the narrow layout overrides the wide one.
-import "../styles/editor/narrow.css";
+import "../styles/editor.css";
+
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 
 import {
   applyLanguage,
@@ -28,10 +25,11 @@ import {
   rememberLanguage,
 } from "../i18n";
 import samples from "../samples.json";
-import { Editor } from "./editor";
+import { App } from "./components/App";
 import type { DesktopApi } from "./engine/desktop";
 import type { Engine } from "./engine/types";
 import type { KeyValueStore } from "./settings";
+import { EditorStore } from "./store";
 
 // __DESKTOP__ is a constant in each build, so the bundler drops the branch the build never
 // takes, and with it that engine's code.
@@ -65,13 +63,9 @@ if (new URLSearchParams(location.search).has("lang")) {
   history.replaceState(null, "", location.pathname + location.hash);
 }
 
-const root = document.getElementById("root") as HTMLElement;
-root.replaceChildren();
-
 const base = import.meta.env.BASE_URL;
-new Editor({
+const store = new EditorStore({
   engine,
-  root,
   base,
   samples,
   sites: { en: base, he: `${base}he/` },
@@ -87,3 +81,10 @@ new Editor({
     void api?.set_language(next);
   },
 });
+
+createRoot(document.getElementById("root") as HTMLElement).render(
+  <StrictMode>
+    <App store={store} />
+  </StrictMode>,
+);
+void store.start();

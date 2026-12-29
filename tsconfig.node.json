@@ -15,7 +15,9 @@
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
     "allowJs": true,
-    "checkJs": true
+    "checkJs": true,
+    "jsx": "react-jsx",
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": [
     "vite.config.ts",

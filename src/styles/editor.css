@@ -1,0 +1,180 @@
+/**
+ * MaskLight: the editor's styles.
+ *
+ * Tailwind CSS with the design tokens the product page shares (tokens.css). The tokens become
+ * utilities under their own names (bg-ink, text-muted, border-line, text-light) and under the
+ * names shadcn/ui's components use (bg-primary, text-muted-foreground, ring), so both read the
+ * same colors. Components are styled with utilities. This file holds the base layer, the glass
+ * surface, the start-up screen and the stage, whose photo and overlay are drawn by stage.ts and
+ * so cannot carry utility classes.
+ *
+ * Tailwind reads only the editor's own code for the classes it uses, not the product page,
+ * the Python package or the built files.
+ *
+ * Narrow screens come first and "wide:" (900 pixels and up) adds the floating layout, the
+ * reverse of the old stylesheet but the same two layouts.
+ */
+
+@import "tailwindcss" source(none);
+@source "../editor";
+@source "../components";
+@import "./tokens.css";
+@import "./editor/stage.css" layer(components);
+
+/* ========== THEME ========== */
+@theme inline {
+  --breakpoint-wide: 900px;
+  --font-sans: var(--font);
+  --text-small: var(--size-small);
+  --text-body: var(--size-body);
+  --text-lead: var(--size-lead);
+  --text-title: var(--size-title);
+  --radius-panel: var(--radius-panel);
+  --radius-item: var(--radius-item);
+  --radius-control: var(--radius-control);
+  --ease-out-soft: var(--ease);
+
+  /* The tokens under their own names. */
+  --color-ink: var(--ink);
+  --color-ink-raised: var(--ink-raised);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-light: var(--light);
+  --color-light-soft: var(--light-soft);
+  --color-light-ink: var(--light-ink);
+  --color-light-wash: var(--light-wash);
+  --color-ice: var(--ice);
+  --color-danger: var(--danger);
+
+  /* The same tokens under shadcn/ui's names. */
+  --color-background: var(--ink);
+  --color-foreground: var(--text);
+  --color-primary: var(--light);
+  --color-primary-foreground: var(--light-ink);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--light-soft);
+  --color-destructive: var(--danger);
+  --color-popover: var(--glass);
+  --color-popover-foreground: var(--text);
+}
+
+/* ========== BASE ========== */
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: var(--size-body);
+    line-height: 1.45;
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--light-soft);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--light-soft);
+    outline-offset: 2px;
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--well);
+    font: inherit;
+    font-size: var(--size-small);
+    white-space: nowrap;
+    /* Keys such as "+, -" keep their order inside Hebrew text. */
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+/* ========== GLASS ========== */
+/* A pane of glass: it blurs what is behind it, with a bright rim along its top edge. */
+@utility glass {
+  background:
+    radial-gradient(
+      130% 70% at 15% 0%,
+      rgb(255 255 255 / 0.09),
+      transparent 60%
+    ),
+    var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    inset 0 1px 0 var(--rim),
+    inset 0 -1px 0 rgb(255 255 255 / 0.03),
+    var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+
+  /* Without backdrop blur the glass would be hard to read, so it turns almost solid. */
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background: var(--glass-solid);
+  }
+}
+
+/* The amber of every main action, with dark text. */
+@utility amber {
+  background: linear-gradient(180deg, var(--light-soft), var(--light));
+  color: var(--light-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ffe0a6, var(--light));
+  }
+}
+
+/* ========== START-UP SCREEN ========== */
+/* app/index.html shows this until React takes over the root, and without JavaScript. */
+@layer components {
+  .boot {
+    display: grid;
+    place-content: center;
+    gap: 8px;
+    min-height: 100vh;
+    text-align: center;
+  }
+
+  .boot h1 {
+    font-size: var(--size-title);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .boot-note {
+    color: var(--muted);
+  }
+}

@@ -12,10 +12,16 @@
  *
  * The website also gets a Hebrew product page at /he/, made from index.html by
  * scripts/hebrew-page.ts. The editor needs no second page: it picks its language as it starts.
+ *
+ * The editor is a React app styled with Tailwind CSS. The product page is plain TypeScript and
+ * CSS, and Tailwind leaves it alone, since it only reads CSS files that import it. The @ alias
+ * points at src/, as shadcn/ui's components expect.
  */
 
 import { cpSync } from "node:fs";
 import { resolve } from "node:path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vitest/config";
 import { hebrewPage } from "./scripts/hebrew-page.ts";
 import { PAGE_HE } from "./src/i18n/page-he.ts";
@@ -52,7 +58,12 @@ export default defineConfig(({ mode, command }) => {
         : resolve("public")
       : "public",
     define: { __DESKTOP__: JSON.stringify(desktop) },
-    plugins: desktop ? [websiteOnly(), desktopAssets()] : [hebrewPage(PAGE_HE)],
+    plugins: [
+      react(),
+      tailwindcss(),
+      ...(desktop ? [websiteOnly(), desktopAssets()] : [hebrewPage(PAGE_HE)]),
+    ],
+    resolve: { alias: { "@": resolve("src") } },
     optimizeDeps: { exclude: ["pyodide"] },
     worker: { format: "es" },
     build: {
@@ -68,7 +79,7 @@ export default defineConfig(({ mode, command }) => {
     },
     // Vitest reads this file too. Page tests opt into a simulated browser per file.
     test: {
-      include: ["tests/**/*.test.ts"],
+      include: ["tests/**/*.test.{ts,tsx}"],
       environment: "node",
       restoreMocks: true,
       testTimeout: 60_000,

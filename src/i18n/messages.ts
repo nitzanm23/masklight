@@ -148,6 +148,8 @@ export interface Messages {
     aboutDesktop: string;
     aboutBrowser: string;
     close: string;
+    /** Across the window while a file is dragged over it. */
+    dropToOpen: string;
   };
   /** The engine's English errors and notes a person can meet, in this language. */
   engine: Record<string, string>;
@@ -331,6 +333,7 @@ export const en: Messages = {
     aboutBrowser:
       "This web app runs the same Python as the desktop app, in your browser through Pyodide.",
     close: "Close",
+    dropToOpen: "Drop to open",
   },
   engine: {},
   enginePatterns: [],
@@ -514,6 +517,7 @@ export const he: Messages = {
     aboutBrowser:
       "העורך בדפדפן מריץ את אותו Python כמו האפליקציה למחשב, דרך Pyodide.",
     close: "סגירה",
+    dropToOpen: "שחררו כדי לפתוח",
   },
   engine: {
     "Loading OpenCV for the face search": "טוען את OpenCV לחיפוש הפנים",

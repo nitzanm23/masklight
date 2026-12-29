@@ -1,6 +1,9 @@
 /**
  * MaskLight: the stage: the photo, the glow behind it, its regions, and the before and
  * after seam.
+ *
+ * stage.ts builds these elements itself, outside React, so they are styled here by class. The
+ * editor's root sets the sizes they use (--gap, --bar, --rail, --panel and --sheet).
  */
 
 /* ========== STAGE ========== */
@@ -41,6 +44,16 @@
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+}
+
+/* On narrow screens the photo sits between the tool row and the sheet along the bottom. */
+@media (max-width: 899px) {
+  .scroller {
+    top: calc(var(--gap) * 3 + var(--bar) + 50px);
+    inset-inline-start: var(--gap);
+    inset-inline-end: var(--gap);
+    bottom: calc(var(--sheet) + var(--gap) * 2);
+  }
 }
 
 /* The photo has no reading direction: regions and the seam count from its left edge. */

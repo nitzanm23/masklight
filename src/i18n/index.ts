@@ -24,7 +24,7 @@ let current: Messages = MESSAGES.en;
 export const t = (): Messages => current;
 
 /** Switches the messages t() returns. */
-export function useLanguage(lang: Lang): void {
+export function setMessages(lang: Lang): void {
   current = MESSAGES[lang];
 }
 
@@ -32,5 +32,5 @@ export function useLanguage(lang: Lang): void {
 export function applyLanguage(doc: Document, lang: Lang): void {
   doc.documentElement.lang = lang;
   doc.documentElement.dir = lang === "he" ? "rtl" : "ltr";
-  useLanguage(lang);
+  setMessages(lang);
 }

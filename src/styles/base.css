@@ -1,7 +1,7 @@
 /**
- * MaskLight: base styles, shared by the product page and the editor.
+ * MaskLight: the product page's base styles. The editor has its own, in Tailwind (editor.css).
  *
- * The reset, the type, focus rings, the glass surface, buttons and the start-up screen.
+ * The reset, the type, focus rings, the glass surface and buttons.
  */
 
 /* ========== RESET AND TYPE ========== */
@@ -162,25 +162,6 @@ button:disabled {
 
 .secondary:hover {
   background: rgb(255 255 255 / 0.1);
-}
-
-/* ========== START-UP SCREEN ========== */
-.boot {
-  display: grid;
-  place-content: center;
-  gap: 8px;
-  min-height: 100vh;
-  text-align: center;
-}
-
-.boot h1 {
-  font-size: var(--size-title);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.boot-note {
-  color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
