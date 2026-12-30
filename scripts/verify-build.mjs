@@ -125,5 +125,5 @@ assert.ok(
 );
 
 console.log(
-  "Build verified: pages, assets, samples, Python runtime and fonts are all there.",
+  "Build verified: pages, assets, samples, Python runtime, and fonts are all there.",
 );

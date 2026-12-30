@@ -95,7 +95,7 @@ json.dumps({k: [s.label, s.low, s.high, s.default, s.unit] for k, s in SETTINGS.
     expect(editor).toEqual(python_settings);
   });
 
-  it("opens a photo, renders a preview and exports every format", () => {
+  it("opens a photo, renders a preview, and exports every format", () => {
     const opened = JSON.parse(
       call("open_photo", "person.jpg", portrait) as string,
     );

@@ -9,7 +9,7 @@
 
   <h1>💡 MaskLight</h1>
 
-  <h3>A desktop photo editor that finds the faces, draws a soft region around each one, and stacks effect layers inside or outside them. One Python engine runs the desktop app, the web app and the command line.</h3>
+  <h3>A desktop photo editor that finds the faces, draws a soft region around each one, and stacks effect layers inside or outside them. One Python engine runs the desktop app, the web app, and the command line.</h3>
 
   <p>
     <a href="https://nitzanm23.github.io/masklight/">
@@ -28,7 +28,10 @@
     <img src="https://img.shields.io/badge/pywebview-3776AB?logo=python&logoColor=white" alt="pywebview" />
     <img src="https://img.shields.io/badge/PyInstaller-3776AB?logo=python&logoColor=white" alt="PyInstaller" />
     <img src="https://img.shields.io/badge/Pyodide-654FF0?logo=webassembly&logoColor=white" alt="Pyodide" />
+    <img src="https://img.shields.io/badge/React-149ECA?logo=react&logoColor=white" alt="React" />
     <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white" alt="shadcn/ui" />
     <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white" alt="Vite" />
     <img src="https://img.shields.io/badge/Tests-pytest_+_Vitest-0A9EDC?logo=pytest&logoColor=white" alt="Tested with pytest and Vitest" />
     <a href="https://github.com/nitzanm23/masklight/actions/workflows/ci.yml">
@@ -50,7 +53,7 @@
 
 It is the next step after [HaarLine](https://github.com/nitzanm23/haarline), which showed the effects in a Jupyter notebook. HaarLine changed a photo around hard rectangles, one effect at a time. MaskLight is a full application around the same idea: many regions with soft edges, many layers, projects you can save and open again, undo, full-size export, a whole folder at a time, and installers for macOS and Windows.
 
-All of it is one Python package. The [desktop app](#-getting-started) shows a TypeScript editor in a pywebview window and calls the package directly. The [web app](https://nitzanm23.github.io/masklight/app/) shows the same editor and calls the same package in the browser through Pyodide. The `masklight` command line uses it for scripts.
+All of it is one Python package. The [desktop app](#-getting-started) shows an editor built with React and TypeScript in a pywebview window and calls the package directly. The [web app](https://nitzanm23.github.io/masklight/app/) shows the same editor and calls the same package in the browser through Pyodide. The `masklight` command line uses it for scripts.
 
 > **Scope:** A portfolio demonstration. The installers are not signed with a paid Apple or Microsoft certificate yet, so the first launch needs one extra click (the [product page](https://nitzanm23.github.io/masklight/#download) shows how). Haar cascades expect a face looking at the camera. Photos stay on your computer, in the desktop app and in the browser alike.
 
@@ -60,7 +63,7 @@ All of it is one Python package. The [desktop app](#-getting-started) shows a Ty
 
 1. **Open a photo:** Choose **Open**, drop a photo or a `.masklight` project on the window, or try one of the four samples. A new photo starts with its faces already found.
 2. **Shape the regions:** Drag a region to move it, or drag one of its eight handles to resize it. In the panel, switch it between an ellipse and a rectangle and set its **Soft edge**. Draw more with the rectangle and ellipse tools (Shift draws a circle or a square), or press **Find faces** again.
-3. **Stack the layers:** Choose an effect under **Add an effect**. It starts outside the regions at its usual amount. Set the **Amount**, choose **Outside**, **Inside** or **Everywhere**, pick which regions it uses, hide it, or move it up and down. The top layer is drawn last.
+3. **Stack the layers:** Choose an effect under **Add an effect**. It starts outside the regions at its usual amount. Set the **Amount**, choose **Outside**, **Inside**, or **Everywhere**, pick which regions it uses, hide it, or move it up and down. The top layer is drawn last.
 4. **Look closer and compare:** The view bar zooms in and out, and its fit button switches between fitting the photo to the window and its actual size (0 and 1). **Compare** (or C) shows the original photo under a seam of light. Drag the seam, or move it with the arrow keys.
 5. **Save and export:** **Save** writes a `.masklight` project with the untouched photo inside. **Export** draws every visible layer on the full-size photo as PNG, JPEG, or WebP.
 6. **A folder at a time (desktop):** **More → Edit a folder of photos** applies this photo's layers to every photo in a folder, finding the faces in each one or keeping your regions scaled to each photo's size.
@@ -98,10 +101,10 @@ All of it is one Python package. The [desktop app](#-getting-started) shows a Ty
 - **Haar cascades need OpenCV 4:** OpenCV 5 removed `CascadeClassifier`, so `masklight[full]` pins OpenCV below 5.
 - **Self-hosted Python for the web:** Pyodide comes from npm, and the NumPy, Pillow, and OpenCV wheels are checked against the SHA-256 in Pyodide's lock file, then served from the site itself. OpenCV (11 MB) loads only for the first face search.
 - **React over an imperative stage:** The editor's state and commands live in one store (`store.ts`), which publishes an immutable snapshot after every change. The React components read it through `useSyncExternalStore` and render nothing else, so what the screen shows is always the document. The stage stays outside React: it draws the photo and its regions with pointer math of its own, and the store tells it what to show.
-- **shadcn/ui on the editor's own look:** The rows of regions and layers are an accordion, the segmented buttons a toggle group, the sliders, tabs, dialogs and the More menu Radix primitives, so arrow keys, focus, and screen reader names come with them. Their styles are rewritten in Tailwind on the same tokens as the product page, so the editor looks exactly as it did before React.
+- **shadcn/ui on the editor's own look:** The rows of regions and layers are an accordion, the segmented buttons a toggle group, the sliders, tabs, dialogs, and the More menu Radix primitives, so arrow keys, focus, and screen reader names come with them. Their styles are rewritten in Tailwind on the same tokens as the product page, so the editor looks exactly as it did before React.
 - **One page source, typed messages:** `index.html` is the English product page and marks its text with `data-i18n` keys. A Vite plugin (`scripts/hebrew-page.ts`) builds `/he/` from the finished English page with the Hebrew from `src/i18n/page-he.ts`, sets it right to left, and fails the build if a key has no Hebrew. The editor renders its words from typed English and Hebrew catalogs (`src/i18n/messages.ts`), so TypeScript checks that both languages take the same values. Switching language is one more render.
 - **The engine stays in English:** Python writes its errors in English, for the command line and the package. The editor translates the ones a person can meet, and a test fails if Python stops writing one of them word for word.
-- **Right to left by logical sides:** The editor's panels swap sides through Tailwind's `start-` and `end-` utilities, and Radix's direction provider turns the sliders, menus and arrow keys around, while the photo, its regions, and the compare seam stay left to right. Signed amounts such as "-35" are isolated so they keep their order in Hebrew. Heebo follows Geist in the font stack and downloads only where Hebrew shows.
+- **Right to left by logical sides:** The editor's panels swap sides through Tailwind's `start-` and `end-` utilities, and Radix's direction provider turns the sliders, menus, and arrow keys around, while the photo, its regions, and the compare seam stay left to right. Signed amounts such as "-35" are isolated so they keep their order in Hebrew. Heebo follows Geist in the font stack and downloads only where Hebrew shows.
 - **Settings that last in the desktop app:** pywebview's local server starts on a new port each launch, and the web view's storage belongs to the address, so the desktop app keeps the editor's settings (the language, the export format) in a file in the user's settings folder, through `DesktopApi`. Its file dialogs name their file types in the editor's language.
 - **A quiet console:** Pyodide makes a shared memory as it loads, for a sleep this project never uses, and browsers warn about that on any site that isn't cross-origin isolated, which GitHub Pages can't be. The build changes that one line so the memory is made on first use (`scripts/lazy-memory.mjs`, with a test).
 
@@ -183,9 +186,9 @@ CI also runs Ruff and mypy in strict mode, and checks that the editor's list of 
 - **Python 3.12+** with **NumPy** for the effects and masks, **OpenCV** (Haar cascades) for faces, and **Pillow** for files
 - **pywebview 6** for the desktop window, **PyInstaller** for the app, **Inno Setup** for the Windows installer
 - **pytest**, **Ruff**, and **mypy** (strict)
-- **Pyodide 314** (Python 3.14 in WebAssembly) with **NumPy 2.4**, **Pillow 12** and **OpenCV 4.11**, in a Web Worker
+- **Pyodide 314** (Python 3.14 in WebAssembly) with **NumPy 2.4**, **Pillow 12**, and **OpenCV 4.11**, in a Web Worker
 - **TypeScript 6.0 (strict)** and **Vite 8**
-- **The editor:** **React 19**, **Tailwind CSS 4** and **shadcn/ui** on **Radix**. **The product page:** plain TypeScript and CSS
+- **The editor:** **React 19**, **Tailwind CSS 4**, and **shadcn/ui** on **Radix**. **The product page:** plain TypeScript and CSS
 - **Fonts:** Geist, and Heebo for Hebrew, self-hosted with Fontsource
 - **Vitest** with **happy-dom** and **Testing Library**, **ESLint 10 + typescript-eslint** with the React hooks and JSX accessibility rules, **Prettier**
 - **GitHub Actions:** Python checks, site checks, HTML validation, Lighthouse CI, GitHub Pages deployment, and release builds for macOS and Windows
@@ -275,13 +278,13 @@ The first run downloads Pyodide's NumPy, Pillow, and OpenCV wheels from jsDelivr
 
 Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml) with two jobs. The Python job runs Ruff, mypy, and pytest on Python 3.12 and 3.14, and checks the editor's list of sample photos. The site job runs `npm run check`, the production build with `DEPLOY_BASE=/masklight/`, the desktop build, `html-validate` on both pages, and Lighthouse CI, which fails the run if Accessibility, Best Practices, or SEO drop below 95, if Performance drops below 80 on the median of three runs, or if a page's JavaScript outgrows its budget. Pushes to `main` that pass both publish that same `dist/` folder to GitHub Pages.
 
-A version tag runs [`release.yml`](.github/workflows/release.yml), which builds, self-tests, and packs the app on three runners and publishes a GitHub release. To release, raise the version in `python/pyproject.toml`, `python/src/masklight/__init__.py` and `package.json` (a test checks they match), then:
+A version tag runs [`release.yml`](.github/workflows/release.yml), which builds, self-tests, and packs the app on three runners and publishes a GitHub release. To release, raise the version in `python/pyproject.toml`, `python/src/masklight/__init__.py`, and `package.json` (a test checks they match), then:
 
 ```bash
 git tag -s v1.3.0 -m "MaskLight 1.3.0" && git push origin v1.3.0
 ```
 
-Dependabot opens grouped monthly updates for npm, pip, and the workflows' actions.
+Dependabot opens grouped quarterly updates for npm, pip, and the workflows' actions.
 
 ---
 

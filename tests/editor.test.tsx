@@ -381,7 +381,7 @@ describe("the editor in Hebrew", () => {
     ).toBeInTheDocument();
   });
 
-  it("switches language from More in place, keeping the photo, its edits and their history", async () => {
+  it("switches language from More in place, keeping the photo, its edits, and their history", async () => {
     const { previews, setLanguage, user } = await start("browser", "en");
     await openSample(user);
     await user.click(button("Blur"));

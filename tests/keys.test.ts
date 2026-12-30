@@ -39,7 +39,7 @@ describe("shortcuts", () => {
     ).toBe("save-as");
   });
 
-  it("switch tools, zoom and compare only while a photo is open", () => {
+  it("switch tools, zoom, and compare only while a photo is open", () => {
     expect(commandFor(press("r"), editing)).toBe("tool:rectangle");
     expect(commandFor(press("0"), editing)).toBe("fit");
     expect(commandFor(press("1"), editing)).toBe("actual-size");

@@ -42,7 +42,7 @@ def find_photos(folder: Path) -> list[Path]:
 
 
 def free_path(folder: Path, stem: str, suffix: str) -> Path:
-    """A path in folder that no file uses yet: stem.png, then stem-2.png, stem-3.png and on."""
+    """A path in folder that no file uses yet: stem.png, then stem-2.png, stem-3.png, and on."""
     path = folder / f"{stem}{suffix}"
     number = 2
     while path.exists():
